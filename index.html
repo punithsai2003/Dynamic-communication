@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>As-BUILT Report Generator</title>
+<style>
+:root{--sky:#5B9BD5;--sky-dark:#2E75B6;--sky-light:#BDD7EE;--orange:#C55A11;--purple:#7030A0;--border:#d0d7de;--bg:#f0f4f8;--card:#fff;--text:#1a1a2e;--label:#4a5568;--green:#2d7a3a;--red:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;background:var(--bg);color:var(--text)}
+.topbar{background:linear-gradient(135deg,var(--sky-dark),var(--sky));color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.topbar h1{font-size:15px;font-weight:700;letter-spacing:.3px}
+.topbar .sub{font-size:10px;opacity:.85;margin-top:2px}
+.btn-group{display:flex;gap:8px}
+.btn{padding:7px 16px;border:none;border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;transition:all .2s;letter-spacing:.3px}
+.btn:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.btn-pdf{background:#7030A0;color:#fff}
+.tabnav{display:flex;flex-wrap:wrap;background:var(--sky-dark);padding:0 20px;gap:3px;border-bottom:3px solid var(--sky)}
+.tabnav button{background:rgba(255,255,255,.12);color:#dde;border:none;padding:9px 14px;cursor:pointer;font-size:11px;border-radius:4px 4px 0 0;transition:all .15s;font-weight:500}
+.tabnav button.active{background:var(--bg);color:var(--sky-dark);font-weight:700}
+.tabnav button:hover:not(.active){background:rgba(255,255,255,.22)}
+.tabpanel{display:none;padding:18px 20px;max-width:1400px}
+.tabpanel.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card-title{font-size:11px;font-weight:700;color:var(--sky-dark);border-bottom:2px solid var(--sky-light);padding-bottom:7px;margin-bottom:14px;text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:6px}
+.card-title::before{content:'';display:inline-block;width:3px;height:14px;background:var(--sky);border-radius:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.full{grid-column:1/-1}
+label{display:block;font-size:10px;font-weight:600;color:var(--label);margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+input[type=text],input[type=date],textarea,select{width:100%;padding:7px 9px;border:1.5px solid var(--border);border-radius:4px;font-size:11px;background:#fafbfd;transition:all .15s}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--sky);outline:none;background:#fff;box-shadow:0 0 0 3px rgba(91,155,213,.12)}
+textarea{resize:vertical;min-height:50px}
+select{cursor:pointer}
+.img-group{border:1px solid var(--border);border-radius:6px;padding:10px;background:#f8fafc}
+.img-preview{width:100%;height:120px;border:2px dashed var(--sky);border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:#edf4ff;margin-bottom:6px;position:relative;transition:all .15s}
+.img-preview:hover{background:#ddeeff;border-color:var(--sky-dark)}
+.img-preview img{width:100%;height:100%;object-fit:cover}
+.img-preview .placeholder{font-size:10px;color:#777;text-align:center;padding:8px}
+.img-preview input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.repeat-row{display:grid;gap:8px;align-items:start;padding:10px;border:1px solid #e8ecf0;border-radius:6px;margin-bottom:6px;background:#f8fafc}
+.btn-add-row{background:var(--sky);color:#fff;border:none;padding:6px 14px;border-radius:4px;cursor:pointer;font-size:11px;margin-top:6px;font-weight:600;transition:all .15s}
+.btn-add-row:hover{background:var(--sky-dark)}
+.btn-del{background:var(--red);color:#fff;border:none;padding:4px 9px;border-radius:3px;cursor:pointer;font-size:10px;white-space:nowrap;font-weight:600}
+.sec-heading{font-size:11px;font-weight:700;color:var(--orange);margin:14px 0 8px;border-left:3px solid var(--orange);padding-left:8px}
+.accordion-btn{width:100%;text-align:left;padding:9px 14px;background:linear-gradient(90deg,var(--sky-light),#e8f0fa);border:1px solid var(--border);border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;color:var(--sky-dark);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;transition:all .15s}
+.accordion-btn:hover{background:var(--sky-light)}
+.accordion-body{display:none;padding:8px 0}
+.accordion-body.open{display:block}
+.badge{background:var(--sky);color:#fff;font-size:9px;padding:2px 7px;border-radius:10px;font-weight:700}
+#toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;padding:12px 20px;border-radius:8px;font-size:11px;display:none;z-index:999;max-width:320px;box-shadow:0 4px 16px rgba(0,0,0,.3);border-left:4px solid var(--sky)}
+.sub-type-section{margin-top:10px;padding:10px;background:#fffaf0;border:1px solid #ffd;border-radius:5px}
+.sub-type-fields{margin-top:8px}
+.subtotal-row{background:#e8f0fa;border-radius:4px;padding:8px 10px;font-size:11px;font-weight:700;color:var(--sky-dark)}
+.dd-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px;padding:8px;background:#eef4fb;border-radius:5px;border:1px solid var(--sky-light)}
+.dd-row select{flex:2}
+.dd-row button{flex-shrink:0;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><div class="h1" style="font-size:15px;font-weight:700">As-BUILT Report Generator</div>
+    <div class="sub">SIMBA Telecom Pte Ltd · Dynamic Communication Pte Ltd</div></div>
+  <div class="btn-group" style="align-items:center;flex-wrap:wrap;gap:6px">
+    <div style="display:flex;align-items:center;gap:4px">
+      <label style="font-size:10px;color:rgba(255,255,255,.75);margin:0;white-space:nowrap">Project ID:</label>
+      <input type="text" id="collab_project_id" placeholder="e.g. 7017" style="width:90px;padding:5px 7px;font-size:11px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff">
+    </div>
+    <button class="btn" style="background:#2563eb;color:#fff" onclick="saveToServer()" title="Save form data so all users can see it">Save</button>
+    <button class="btn" style="background:#059669;color:#fff" onclick="loadFromServer()" title="Load last saved data for this project">Load</button>
+    <span id="save-status" style="font-size:10px;color:rgba(255,255,255,.65);max-width:160px;line-height:1.3"></span>
+    <button class="btn btn-pdf" onclick="generate('pdf')">Generate PDF</button>
+    <button class="btn btn-pdf" style="background:#1a7a3c" onclick="generate('excel')">Generate Excel</button>
+  </div>
+</div>
+
+<!-- Save/Load status banner -->
+<div id="collab-bar" style="background:#fffbeb;border-bottom:2px solid #f59e0b;padding:7px 20px;display:none;align-items:center;gap:12px">
+  <span style="font-size:11px;font-weight:700;color:#92400e">Data loaded —</span>
+  <span id="collab-saved-by" style="font-size:11px;color:#b45309"></span>
+  <span style="font-size:11px;color:#78716c">· All Comments/Notes fields have been restored. Edit any field and click Save to share your changes.</span>
+  <button onclick="document.getElementById('collab-bar').style.display='none'" style="background:none;border:none;font-size:15px;cursor:pointer;color:#92400e;margin-left:auto">✕</button>
+</div>
+
+<div class="tabnav">
+  <button class="active" onclick="showTab('cover',this)">Cover</button>
+  <button onclick="showTab('change',this)">Change Record</button>
+  <button onclick="showTab('content',this)">Content</button>
+  <button onclick="showTab('geninfo',this)">General Info</button>
+  <button onclick="showTab('map',this)">Map &amp; Diagrams</button>
+  <button onclick="showTab('cpri',this)">CPRI</button>
+  <button onclick="showTab('equip',this)">Equipment Area</button>
+  <button onclick="showTab('rhub',this)">rHUB / SSO</button>
+  <button onclick="showTab('prru',this)">pRRU</button>
+  <button onclick="showTab('elec',this)">Electrical</button>
+  <button onclick="showTab('trans',this)">Transmission</button>
+  <button onclick="showTab('material',this)">Material List</button>
+  <button onclick="showTab('annex',this)">Annex</button>
+</div>
+
+<!-- COVER -->
+<div id="tab-cover" class="tabpanel active">
+  <div class="card"><div class="card-title">Cover Page</div>
+    <div class="grid2">
+      <div><label>Title</label><input type="text" id="cover_title" value="AS-BUILT"></div>
+      <div><label>Subtitle</label><input type="text" id="cover_subtitle" value="OF SIMBA INBUILDING COVERAGE PROJECT"></div>
+      <div><label>eNodeB ID</label><input type="text" id="enodeb_id"></div>
+      <div><label>Site Code</label><input type="text" id="site_code"></div>
+      <div class="full"><label>Site Name</label><input type="text" id="site_name"></div>
+      <div class="full"><label>Site Address</label><input type="text" id="site_address"></div>
+      <div><label>Revision</label><input type="text" id="revision" value="Rev. 1"></div>
+      <div><label>Prepared By</label><input type="text" id="prepared_by" value="Dynamic Communication Pte.Ltd."></div>
+      <div><label>Checked By</label><input type="text" id="checked_by" value="SIMBA Telecom Pte.Ltd."></div>
+      <div><label>Approved By</label><input type="text" id="approved_by" value="SIMBA Telecom Pte.Ltd."></div>
+    </div>
+    <div class="img-group" style="margin-top:10px">
+      <label>Cover Image</label>
+      <div class="img-preview" id="prev-cover_image"><div class="placeholder">📷 Upload cover image</div>
+        <input type="file" accept="image/*" onchange="handleImg(event,'cover_image')"></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_cover" style="min-height:60px;width:100%" placeholder="Add any comments or notes for the Cover page..."></textarea>
+  </div>
+</div>
+
+<!-- CHANGE RECORD -->
+<div id="tab-change" class="tabpanel">
+  <div class="card"><div class="card-title">Document Change Records</div>
+    <div id="change-rows"></div>
+    <button class="btn-add-row" onclick="addChangeRow()">+ Add Row</button>
+  </div>
+  <div class="card"><div class="card-title">Prepared By Signatures</div>
+    <div id="prep-sigs"></div>
+    <button class="btn-add-row" onclick="addSig('prep')">+ Add Prepared Signature</button>
+  </div>
+  <div class="card"><div class="card-title">Verified By Details (name &amp; date for Excel "Verified by" block)</div>
+    <div id="check-sigs"></div>
+    <button class="btn-add-row" onclick="addSig('check')">+ Add Verified By Entry</button>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_change" style="min-height:60px;width:100%" placeholder="Add any comments or notes for the Change Record page..."></textarea>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div id="tab-content" class="tabpanel">
+  <div class="card"><div class="card-title">Table of Contents</div>
+    <p style="font-size:10px;color:#888;margin-bottom:10px">Default items are pre-loaded. Click any item to rename it, or delete unwanted ones.</p>
+    <div id="content-items"></div>
+    <button class="btn-add-row" onclick="addContentItem()">+ Add Custom Item</button>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_content" style="min-height:60px;width:100%" placeholder="Add any comments or notes for the Content page..."></textarea>
+  </div>
+</div>
+
+<!-- GENERAL INFO -->
+<div id="tab-geninfo" class="tabpanel">
+  <div class="card"><div class="card-title">1. Site Information</div>
+    <div class="grid2">
+      <div><label>eNodeB ID</label><input type="text" id="gi_enodeb_id"></div>
+      <div><label>Site Code</label><input type="text" id="gi_site_code"></div>
+      <div class="full"><label>Site Name</label><input type="text" id="gi_site_name"></div>
+      <div class="full"><label>Site Address</label><input type="text" id="gi_site_address"></div>
+      <div class="full"><label>Cluster Name</label><input type="text" id="gi_cluster_name"></div>
+      <div><label>Number of Floors</label><input type="text" id="gi_num_floors"></div>
+      <div></div>
+      <div><label>Latitude</label><input type="text" id="gi_latitude"></div>
+      <div><label>Longitude</label><input type="text" id="gi_longitude"></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">2. Site Access Information</div>
+    <div class="grid2">
+      <div><label>BO PIC Name</label><input type="text" id="gi_bo_pic_name"></div>
+      <div><label>BO PIC Tel</label><input type="text" id="gi_bo_pic_tel"></div>
+      <div class="full"><label>BO PIC Email/Fax</label><input type="text" id="gi_bo_pic_email"></div>
+      <div class="full"><label>FCC Location</label><input type="text" id="gi_fcc_location"></div>
+      <div><label>FCC Email/Fax</label><input type="text" id="gi_fcc_email" value="N/A"></div>
+      <div><label>FCC Tel</label><input type="text" id="gi_fcc_tel" value="N/A"></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">3. Main AC Power Source</div>
+    <div class="grid2">
+      <div class="full"><label>Switch Room Location / Tapping Source</label><textarea id="gi_switch_room"></textarea></div>
+      <div class="full"><label>Power Requirement</label><input type="text" id="gi_power_req"></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">4. Transmission Source</div>
+    <div class="grid2">
+      <div class="full"><label>MDF Room / NLT/OpenNet FTB Location</label><textarea id="gi_mdf_ftb"></textarea></div>
+      <div class="full"><label>Installed Fiber Termination Box FTB Location</label><textarea id="gi_installed_ftb"></textarea></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_geninfo" style="min-height:60px;width:100%" placeholder="Add any comments or notes for General Information..."></textarea>
+  </div>
+</div>
+
+<!-- MAP & DIAGRAMS -->
+<div id="tab-map" class="tabpanel">
+  <div class="card"><div class="card-title">Page 7 – Building Location Map</div>
+    <div class="grid2">
+      <div class="img-group"><label>Map Image</label>
+        <div class="img-preview" id="prev-map_image"><div class="placeholder">📷 Click to upload map image</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'map_image')"></div></div>
+      <div><label>N Indicator Text</label><input type="text" id="map_n_label" value="N" style="max-width:80px">
+        <p style="font-size:10px;color:#888;margin-top:6px">Leave blank to hide N indicator</p></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">Page 11 – System Diagram</div>
+    <div class="img-group"><label>System Diagram Image</label>
+      <div class="img-preview" id="prev-system_diagram"><div class="placeholder">📷 Click to upload system diagram</div>
+        <input type="file" accept="image/*" onchange="handleImg(event,'system_diagram')"></div></div>
+    <div style="margin-top:8px"><label>System Diagram Description (optional)</label><input type="text" id="system_diagram_desc"></div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_map" style="min-height:60px;width:100%" placeholder="Add any comments or notes for Map & Diagrams..."></textarea>
+  </div>
+</div>
+
+<!-- CPRI -->
+<div id="tab-cpri" class="tabpanel">
+  <div class="card"><div class="card-title">CPRI Connection Summary Records</div>
+    <div id="cpri-rows"></div>
+    <button class="btn-add-row" onclick="addCpriRow()">+ Add CPRI Row</button>
+  </div>
+  <div class="card"><div class="card-title">Access Point Summary (Page 26)</div>
+    <p style="font-size:10px;color:#888;margin-bottom:10px">Add equipment type columns first, then add level rows. Level is always the first column.</p>
+    <div class="dd-row" style="flex-wrap:wrap;gap:6px;align-items:flex-end">
+      <div style="flex:2;min-width:160px"><label>Add Column Type</label>
+        <select id="ap-col-dd">
+          <option value="">— select equipment type —</option>
+          <option value="RHUB">RHUB</option>
+          <option value="PRRU">PRRU</option>
+          <option value="MIMO">MIMO Antenna</option>
+          <option value="SISO">SISO</option>
+          <option value="RRU">RRU</option>
+        </select>
+      </div>
+      <button class="btn-add-row" style="margin:0" onclick="addApColumn()">+ Add Column</button>
+    </div>
+    <!-- Active columns shown as removable chips -->
+    <div id="ap-cols-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;min-height:28px">
+      <span style="font-size:11px;color:#aaa;line-height:28px" id="ap-no-cols-msg">No columns added yet — select one above</span>
+    </div>
+    <div id="ap-rows"></div>
+    <button class="btn-add-row" onclick="addApRow()" id="ap-add-row-btn" style="opacity:0.4;pointer-events:none;margin-top:6px">+ Add Level Row</button>
+    <div id="ap-subtotal-display" class="subtotal-row" style="margin-top:10px">Subtotal: —</div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_cpri" style="min-height:60px;width:100%" placeholder="Add any comments or notes for CPRI / AP Summary..."></textarea>
+  </div>
+</div>
+
+<!-- EQUIPMENT AREA -->
+<div id="tab-equip" class="tabpanel">
+  <div class="card"><div class="card-title">Page 13 – Equipment Area Overview</div>
+    <div class="img-group"><label>Site Photo</label>
+      <div class="img-preview" id="prev-ea_site_photo"><div class="placeholder">📷 Upload site photo</div>
+        <input type="file" accept="image/*" onchange="handleImg(event,'ea_site_photo')"></div></div>
+    <div style="margin-top:8px">
+      <label>Equipment Location Description</label><input type="text" id="ea_location_desc">
+    </div>
+  </div>
+  <div class="card"><div class="card-title">Equipment Area Access Info</div>
+    <div class="grid2">
+      <div><label>Office Hour – Contact Person</label><input type="text" id="ea_office_contact"></div>
+      <div><label>Office Hour – Contact (Tel)</label><input type="text" id="ea_office_tel"></div>
+      <div><label>Office Hour – Key Required?</label><input type="text" id="ea_office_key"></div>
+      <div><label>Office Hour – Where to Draw Keys?</label><input type="text" id="ea_office_where"></div>
+      <div><label>After Hour – Contact Person</label><input type="text" id="ea_after_contact"></div>
+      <div><label>After Hour – Contact (Tel)</label><input type="text" id="ea_after_tel"></div>
+      <div><label>After Hour – Key Required?</label><input type="text" id="ea_after_key"></div>
+      <div><label>After Hour – Where to Draw Keys?</label><input type="text" id="ea_after_where"></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">MDF Room Access Info</div>
+    <div class="grid2">
+      <div><label>Office Hour – Contact Person</label><input type="text" id="mdf_office_contact"></div>
+      <div><label>Office Hour – Contact (Tel)</label><input type="text" id="mdf_office_tel"></div>
+      <div><label>Office Hour – Key Required?</label><input type="text" id="mdf_office_key"></div>
+      <div><label>Office Hour – Where to Draw Keys?</label><input type="text" id="mdf_office_where"></div>
+      <div><label>After Hour – Contact Person</label><input type="text" id="mdf_after_contact"></div>
+      <div><label>After Hour – Contact (Tel)</label><input type="text" id="mdf_after_tel"></div>
+      <div><label>After Hour – Key Required?</label><input type="text" id="mdf_after_key"></div>
+      <div><label>After Hour – Where to Draw Keys?</label><input type="text" id="mdf_after_where"></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">Page 14 – APM</div>
+    <div class="grid2">
+      <div class="img-group"><label>APM Outside Image</label>
+        <div class="img-preview" id="prev-apm_outside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'apm_outside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="apm_outside_name"></div>
+        <div style="margin-top:4px"><label>Notes</label><textarea id="apm_outside_desc" style="min-height:40px"></textarea></div></div>
+      <div class="img-group"><label>APM Inside Image</label>
+        <div class="img-preview" id="prev-apm_inside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'apm_inside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="apm_inside_name"></div>
+        <div style="margin-top:4px"><label>Notes</label><textarea id="apm_inside_desc" style="min-height:40px"></textarea></div></div>
+    </div>
+    <div style="margin-top:8px"><label>Installed OMB Location Description</label><input type="text" id="apm_location"></div>
+  </div>
+  <div class="card"><div class="card-title">Page 15 – Meter Box</div>
+    <div class="grid2">
+      <div class="img-group"><label>Meter Outside Image</label>
+        <div class="img-preview" id="prev-meter_outside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'meter_outside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="meter_outside_name"></div></div>
+      <div class="img-group"><label>Meter Inside Image</label>
+        <div class="img-preview" id="prev-meter_inside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'meter_inside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="meter_inside_name"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label>Meter Location Info</label><input type="text" id="meter_location"></div>
+      <div><label>Meter Type</label><input type="text" id="meter_type"></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">Page 16 – ACDB</div>
+    <div class="grid2">
+      <div class="img-group"><label>ACDB Outside Image</label>
+        <div class="img-preview" id="prev-acdb_outside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'acdb_outside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="acdb_outside_name"></div></div>
+      <div class="img-group"><label>ACDB Inside Image</label>
+        <div class="img-preview" id="prev-acdb_inside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'acdb_inside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="acdb_inside_name"></div></div>
+    </div>
+    <div style="margin-top:8px"><label>Installed ACDB Location Description</label><input type="text" id="acdb_location"></div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_equip" style="min-height:60px;width:100%" placeholder="Add any comments or notes for Equipment Area..."></textarea>
+  </div>
+  <div class="card"><div class="card-title">Page 17 – Floor Plan Basement 2 (Landscape)</div>
+    <div class="grid2">
+      <div class="img-group"><div class="img-preview" id="prev-fp_equip_b2"><div class="placeholder">📷 Upload floor plan (B2)</div>
+        <input type="file" accept="image/*" onchange="handleImg(event,'fp_equip_b2')"></div></div>
+      <div>
+        <label>Vertical Side Label (editable)</label>
+        <textarea id="fp_equip_b2_label" style="min-height:60px">FLOOR PLAN
+OF EQUIPMENT AREA
+(BASEMENT 2)</textarea>
+        <label style="margin-top:6px">Description (optional)</label>
+        <input type="text" id="fp_equip_b2_desc">
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">Page 18 – Floor Plan Basement 1 (Landscape)</div>
+    <div class="grid2">
+      <div class="img-group"><div class="img-preview" id="prev-fp_equip_b1"><div class="placeholder">📷 Upload floor plan (B1)</div>
+        <input type="file" accept="image/*" onchange="handleImg(event,'fp_equip_b1')"></div></div>
+      <div>
+        <label>Vertical Side Label (editable)</label>
+        <textarea id="fp_equip_b1_label" style="min-height:60px">FLOOR PLAN
+OF EQUIPMENT AREA
+(BASEMENT 1)</textarea>
+        <label style="margin-top:6px">Description (optional)</label>
+        <input type="text" id="fp_equip_b1_desc">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- rHUB / SSO -->
+<div id="tab-rhub" class="tabpanel">
+  <div class="card"><div class="card-title">rHUB & Sub-Equipment Pages</div>
+    <p style="font-size:10px;color:#888;margin-bottom:12px">Each rHUB has <b>2 sub-equipment dropdowns</b>. Select SSO / ACDB / Meter / None for each. Only selected sub-types generate a PDF page.</p>
+    <button class="btn-add-row" onclick="addRhubUnit()" style="margin-bottom:14px">+ Add rHUB Unit</button>
+    <div id="rhub-container"></div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_rhub" style="min-height:60px;width:100%" placeholder="Add any comments or notes for rHUB / SSO..."></textarea>
+  </div>
+</div>
+
+<!-- pRRU -->
+<div id="tab-prru" class="tabpanel">
+  <div class="card"><div class="card-title">pRRU / Antenna Pages (Landscape)</div>
+    <p style="font-size:10px;color:#888;margin-bottom:12px">Each pRRU has 4 images + location info in landscape format. Default captions are pre-filled.</p>
+    <button class="btn-add-row" onclick="addPrruUnit()" style="margin-bottom:14px">+ Add pRRU Unit</button>
+    <div id="prru-container"></div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_prru" style="min-height:60px;width:100%" placeholder="Add any comments or notes for pRRU / Antenna pages..."></textarea>
+  </div>
+</div>
+
+<!-- ELECTRICAL -->
+<div id="tab-elec" class="tabpanel">
+  <div class="card"><div class="card-title">Page 45 – Power Tapping Source</div>
+    <p style="font-size:10px;color:#888;margin-bottom:8px">Use <b>+ Add Power Tapping</b> to add multiple power tapping source photo pages.</p>
+    <button class="btn-add-row" onclick="addPowerTapping()" style="margin-bottom:10px">+ Add Power Tapping Source</button>
+    <div id="power-tapping-container"></div>
+  </div>
+  <!-- Dynamic electrical floor plan levels -->
+  <div class="card"><div class="card-title">Power Floor Plan Pages (Landscape)</div>
+    <div class="dd-row">
+      <div style="flex:2"><label>Select Level to Add</label>
+        <select id="elec-fp-dd">
+          <option value="">— pick a level —</option>
+          <optgroup label="Basements">
+            <option value="B1">Basement 1</option>
+            <option value="B2">Basement 2</option>
+            <option value="B3">Basement 3</option>
+            <option value="B4">Basement 4</option>
+            <option value="B5">Basement 5</option>
+            <option value="B6">Basement 6</option>
+            <option value="B7">Basement 7</option>
+            <option value="B8">Basement 8</option>
+            <option value="B9">Basement 9</option>
+            <option value="B10">Basement 10</option>
+          </optgroup>
+          <optgroup label="Levels">
+            <option value="L1">Level 1</option>
+            <option value="L2">Level 2</option>
+            <option value="L3">Level 3</option>
+            <option value="L4">Level 4</option>
+            <option value="L5">Level 5</option>
+            <option value="L6">Level 6</option>
+            <option value="L7">Level 7</option>
+            <option value="L8">Level 8</option>
+            <option value="L9">Level 9</option>
+            <option value="L10">Level 10</option>
+            <option value="L11">Level 11</option>
+            <option value="L12">Level 12</option>
+            <option value="L13">Level 13</option>
+            <option value="L14">Level 14</option>
+            <option value="L15">Level 15</option>
+            <option value="L16">Level 16</option>
+            <option value="L17">Level 17</option>
+            <option value="L18">Level 18</option>
+            <option value="L19">Level 19</option>
+            <option value="L20">Level 20</option>
+          </optgroup>
+        </select>
+      </div>
+      <button class="btn-add-row" style="margin:0" onclick="addElecFp()">+ Add Floor Plan</button>
+    </div>
+    <div id="elec-fp-container"></div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_elec" style="min-height:60px;width:100%" placeholder="Add any comments or notes for Electrical Tapping..."></textarea>
+  </div>
+</div>
+
+<!-- TRANSMISSION -->
+<div id="tab-trans" class="tabpanel">
+  <div class="card"><div class="card-title">Page 49 – FTB in MDF Room</div>
+    <p style="font-size:10px;color:#888;margin-bottom:8px">Use <b>+ Add FTB</b> to add multiple FTB pages for MDF room.</p>
+    <button class="btn-add-row" onclick="addFtbMdf()" style="margin-bottom:10px">+ Add FTB (MDF Room)</button>
+    <div id="ftb-mdf-container"></div>
+  </div>
+  <div class="card"><div class="card-title">Page 50 – FTB in Equipment Area</div>
+    <p style="font-size:10px;color:#888;margin-bottom:8px">Use <b>+ Add FTB</b> to add multiple FTB pages for Equipment Area.</p>
+    <button class="btn-add-row" onclick="addFtbEquip()" style="margin-bottom:10px">+ Add FTB (Equipment Area)</button>
+    <div id="ftb-equip-container"></div>
+  </div>
+  <div class="card"><div class="card-title">MDF Floor Plan Pages (Landscape)</div>
+    <p style="font-size:10px;color:#888;margin-bottom:8px">Add one or more MDF floor plan pages. Each gets a dropdown level, editable heading, and image upload.</p>
+    <div class="dd-row">
+      <div style="flex:2"><label>Select Level / Floor</label>
+        <select id="mdf-fp-dd">
+          <option value="">— pick a floor —</option>
+          <optgroup label="Basements">
+            <option value="BASEMENT 1">Basement 1</option>
+            <option value="BASEMENT 2">Basement 2</option>
+            <option value="BASEMENT 3">Basement 3</option>
+            <option value="BASEMENT 4">Basement 4</option>
+            <option value="BASEMENT 5">Basement 5</option>
+          </optgroup>
+          <optgroup label="Levels">
+            <option value="LEVEL 1">Level 1</option>
+            <option value="LEVEL 2">Level 2</option>
+            <option value="LEVEL 3">Level 3</option>
+            <option value="LEVEL 4">Level 4</option>
+            <option value="LEVEL 5">Level 5</option>
+            <option value="LEVEL 6">Level 6</option>
+            <option value="LEVEL 7">Level 7</option>
+            <option value="LEVEL 8">Level 8</option>
+            <option value="LEVEL 9">Level 9</option>
+            <option value="LEVEL 10">Level 10</option>
+          </optgroup>
+          <option value="MDF">MDF Room</option>
+          <option value="ROOF">Roof</option>
+        </select>
+      </div>
+      <button class="btn-add-row" style="margin:0" onclick="addMdfFp()">+ Add Floor Plan</button>
+    </div>
+    <div id="mdf-fp-container"></div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_trans" style="min-height:60px;width:100%" placeholder="Add any comments or notes for Transmission Tapping..."></textarea>
+  </div>
+</div>
+
+<!-- MATERIAL LIST -->
+<div id="tab-material" class="tabpanel">
+  <div class="card"><div class="card-title">Installed Material List (Page 53)</div>
+    <p style="font-size:10px;color:#888;margin-bottom:10px">All items pre-populated from reference. Qty is 0 — edit as needed. Select a category and click <b>+ Add Row</b> to add a preset item, or click <b>+ Custom</b> to add a brand new blank item.</p>
+    <div class="dd-row">
+      <div style="flex:3"><label>Category</label>
+        <select id="mat-cat-select">
+          <option value="">— select category —</option>
+          <option value="enclosures">Enclosures</option>
+          <option value="lampsite">Lampsite Equipment</option>
+          <option value="prru">pRRU/Antenna/Extender</option>
+          <option value="lan">LAN Cables</option>
+          <option value="fiber">Fiber Cables</option>
+          <option value="power">Power Cables</option>
+          <option value="coaxial">Coaxial Cables/Jumpers and Connectors</option>
+          <option value="passive">Passive Components</option>
+          <option value="cme">CME</option>
+        </select>
+      </div>
+      <button class="btn-add-row" style="margin:0" onclick="addMatFromCategory()">+ Add Row</button>
+      <button class="btn-add-row" style="margin:0;background:#6a5acd" onclick="addMatCustomFromCategory()">+ Custom</button>
+    </div>
+    <div id="material-sections"></div>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_material" style="min-height:60px;width:100%" placeholder="Add any comments or notes for Material List..."></textarea>
+  </div>
+</div>
+
+<!-- ANNEX -->
+<div id="tab-annex" class="tabpanel">
+  <div class="card"><div class="card-title">Page 55+ – PE Endorsement(s) (Landscape)</div>
+    <p style="font-size:10px;color:#888;margin-bottom:8px">Use <b>+ Add PE Endorsement</b> to include multiple PE endorsement pages.</p>
+    <button class="btn-add-row" onclick="addPeEndorsement()" style="margin-bottom:10px">+ Add PE Endorsement</button>
+    <div id="pe-endorsement-container"></div>
+  </div>
+  <div class="card"><div class="card-title">SLD Endorsement(s) (Landscape)</div>
+    <p style="font-size:10px;color:#888;margin-bottom:8px">Use <b>+ Add SLD Endorsement</b> to include multiple SLD endorsement pages.</p>
+    <button class="btn-add-row" onclick="addSldEndorsement()" style="margin-bottom:10px">+ Add SLD Endorsement</button>
+    <div id="sld-endorsement-container"></div>
+  </div>
+  <!-- Dynamic floor plan selector -->
+  <div class="card"><div class="card-title">Annex Floor Plans (Landscape) — Select Levels to Include</div>
+    <div class="dd-row">
+      <div style="flex:2"><label>Select level to add</label>
+        <select id="annex-fp-dd">
+          <option value="">— pick a floor level —</option>
+          <optgroup label="Basements">
+            <option value="BASEMENT 1">Basement 1</option>
+            <option value="BASEMENT 2">Basement 2</option>
+            <option value="BASEMENT 3">Basement 3</option>
+            <option value="BASEMENT 4">Basement 4</option>
+            <option value="BASEMENT 5">Basement 5</option>
+            <option value="BASEMENT 6">Basement 6</option>
+            <option value="BASEMENT 7">Basement 7</option>
+          </optgroup>
+          <optgroup label="Levels">
+            <option value="LEVEL 1">Level 1</option>
+            <option value="LEVEL 2">Level 2</option>
+            <option value="LEVEL 3">Level 3</option>
+            <option value="LEVEL 4">Level 4</option>
+            <option value="LEVEL 5">Level 5</option>
+            <option value="LEVEL 6">Level 6</option>
+            <option value="LEVEL 7">Level 7</option>
+            <option value="LEVEL 8">Level 8</option>
+            <option value="LEVEL 9">Level 9</option>
+            <option value="LEVEL 10">Level 10</option>
+            <option value="LEVEL 11">Level 11</option>
+            <option value="LEVEL 12">Level 12</option>
+            <option value="LEVEL 13">Level 13</option>
+            <option value="LEVEL 14">Level 14</option>
+            <option value="LEVEL 15">Level 15</option>
+            <option value="LEVEL 16">Level 16</option>
+            <option value="LEVEL 17">Level 17</option>
+            <option value="LEVEL 18">Level 18</option>
+            <option value="LEVEL 19">Level 19</option>
+            <option value="LEVEL 20">Level 20</option>
+          </optgroup>
+        </select>
+      </div>
+      <button class="btn-add-row" style="margin:0" onclick="addAnnexFp()">+ Add Floor Plan</button>
+    </div>
+    <div id="annex-fps-container"></div>
+  </div>
+  <div class="card"><div class="card-title">Page 63 – Annex Table Items</div>
+    <div id="annex-items"></div>
+    <button class="btn-add-row" onclick="addAnnexItem()">+ Add Annex Item</button>
+  </div>
+  <div class="card"><div class="card-title">Comments / Notes</div>
+    <textarea id="comments_annex" style="min-height:60px;width:100%" placeholder="Add any comments or notes for Annex..."></textarea>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── IMAGE STORE
+const imgStore = {};
+function handleImg(event, key) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { imgStore[key] = e.target.result; setImgPreview(key, e.target.result); };
+  reader.readAsDataURL(file);
+}
+function setImgPreview(key, b64) {
+  const prev = document.getElementById('prev-' + key); if (!prev || !b64) return;
+  let img = prev.querySelector('img');
+  if (!img) { img = document.createElement('img'); prev.insertBefore(img, prev.querySelector('input')); }
+  img.src = b64;
+  const ph = prev.querySelector('.placeholder'); if (ph) ph.style.display = 'none';
+}
+
+// ── TAB
+function showTab(name, btn) {
+  document.querySelectorAll('.tabpanel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tabnav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── TOAST
+function toast(msg, ms=2800) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', ms);
+}
+function v(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+// ── CHANGE RECORD
+function addChangeRow(data={}) {
+  const c = document.getElementById('change-rows');
+  const d = document.createElement('div'); d.className = 'repeat-row';
+  d.style.gridTemplateColumns = '1fr 1fr 3fr auto';
+  d.innerHTML = `<div><label>Revision</label><input type="text" class="cr-rev" value="${data.revision||''}"></div>
+    <div><label>Release Date</label><input type="text" class="cr-date" value="${data.release_date||''}"></div>
+    <div><label>Changes</label><textarea class="cr-changes" style="min-height:38px">${data.changes||''}</textarea></div>
+    <button class="btn-del" onclick="this.parentElement.remove()">✕</button>`;
+  c.appendChild(d);
+}
+function addSig(type, data={}) {
+  const c = document.getElementById(type==='prep'?'prep-sigs':'check-sigs');
+  const d = document.createElement('div'); d.className = 'repeat-row';
+  d.style.gridTemplateColumns = '2fr 2fr 2fr auto';
+  d.innerHTML = `<div><label>Role / Company</label><input type="text" class="sig-role" value="${data.role||''}"></div>
+    <div><label>Name</label><input type="text" class="sig-name" value="${data.name||''}"></div>
+    <div><label>Date</label><input type="text" class="sig-date" value="${data.date||''}"></div>
+    <button class="btn-del" onclick="this.parentElement.remove()">✕</button>`;
+  c.appendChild(d);
+}
+
+// ── CONTENT items
+const DEFAULT_CONTENT_ITEMS = [
+  'GENERAL INFORMATION',
+  'BUILDING LOCATION MAP',
+  'CPRI CONNECTION SUMMARY',
+  'SYSTEM DIAGRAM',
+  'EQUIPMENT AREA',
+  'ACCESS POINT / ANTENNA / EXTENDER',
+  'ELECTRICAL TAPPING SOURCE',
+  'TRANSMISSION TAPPING SOURCE',
+  'INSTALLED MATERIAL LIST',
+  'ANNEX',
+];
+function addContentItem(val='') {
+  const c = document.getElementById('content-items');
+  const d = document.createElement('div'); d.className = 'repeat-row';
+  d.style.gridTemplateColumns = '1fr auto';
+  d.innerHTML = `<input type="text" class="ci-val" value="${val}">
+    <button class="btn-del" onclick="this.parentElement.remove()">✕</button>`;
+  c.appendChild(d);
+}
+
+// ── CPRI
+function addCpriRow(data={}) {
+  const c = document.getElementById('cpri-rows');
+  const d = document.createElement('div'); d.className = 'repeat-row';
+  d.style.gridTemplateColumns = '1fr 1fr 1fr 1fr 1fr 1fr 2fr 2fr auto';
+  d.innerHTML = `<div><label>BBU</label><input type="text" class="cp-bbu" value="${data.bbu||''}"></div>
+    <div><label>rHUB ID</label><input type="text" class="cp-rhub_id" value="${data.rhub_id||''}"></div>
+    <div><label>rHUB Port</label><input type="text" class="cp-rhub_port" value="${data.rhub_port||''}"></div>
+    <div><label>pRRU ID</label><input type="text" class="cp-prru_id" value="${data.prru_id||''}"></div>
+    <div><label>pRRU SRN</label><input type="text" class="cp-prru_srn" value="${data.prru_srn||''}"></div>
+    <div><label>Model</label><input type="text" class="cp-prru_model" value="${data.prru_model||''}"></div>
+    <div><label>Serial No.</label><input type="text" class="cp-serial" value="${data.serial||''}"></div>
+    <div><label>Location</label><input type="text" class="cp-location" value="${data.location||''}"></div>
+    <button class="btn-del" style="margin-top:18px" onclick="this.parentElement.remove()">✕</button>`;
+  c.appendChild(d);
+}
+
+// ── AP column management
+let apActiveColumns = []; // starts EMPTY — user must add columns
+const AP_ALL_COLS = ['RHUB','PRRU','MIMO','SISO','RRU'];
+
+function _renderApChips() {
+  const chipsEl  = document.getElementById('ap-cols-chips');
+  const noColMsg = document.getElementById('ap-no-cols-msg');
+  const addRowBtn= document.getElementById('ap-add-row-btn');
+  if (!chipsEl) return;
+
+  // Clear existing chips (keep the "no cols" message element)
+  [...chipsEl.children].forEach(el => { if (el.id !== 'ap-no-cols-msg') el.remove(); });
+
+  if (apActiveColumns.length === 0) {
+    if (noColMsg) noColMsg.style.display = 'inline';
+    if (addRowBtn) { addRowBtn.style.opacity='0.4'; addRowBtn.style.pointerEvents='none'; }
+  } else {
+    if (noColMsg) noColMsg.style.display = 'none';
+    if (addRowBtn) { addRowBtn.style.opacity='1'; addRowBtn.style.pointerEvents='auto'; }
+    apActiveColumns.forEach(col => {
+      const chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:5px;background:var(--blue-mid,#2567c4);color:#fff;border-radius:16px;padding:3px 10px 3px 12px;font-size:12px;font-weight:600';
+      chip.innerHTML = `${col} <button onclick="removeApColumn('${col}')" style="background:rgba(255,255,255,0.25);border:none;border-radius:50%;width:16px;height:16px;cursor:pointer;font-size:11px;color:#fff;line-height:1;display:flex;align-items:center;justify-content:center">✕</button>`;
+      chipsEl.appendChild(chip);
+    });
+  }
+  _rebuildApColDropdown();
+}
+
+function _rebuildApColDropdown() {
+  const dd = document.getElementById('ap-col-dd');
+  if (!dd) return;
+  const available = AP_ALL_COLS.filter(c => !apActiveColumns.includes(c));
+  dd.innerHTML = '<option value="">— select equipment type —</option>' +
+    available.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function addApColumn() {
+  const dd = document.getElementById('ap-col-dd');
+  const val = dd ? dd.value : '';
+  if (!val || apActiveColumns.includes(val)) return;
+
+  // Save existing row data BEFORE adding new column
+  const existingData = [...document.querySelectorAll('#ap-rows .repeat-row')].map(r => {
+    const obj = { level: r.querySelector('.ap-level')?.value || '' };
+    apActiveColumns.forEach(col => {
+      const k = col.toLowerCase();
+      obj[k+'_tp'] = r.querySelector('.ap-'+k+'_tp')?.value || '0';
+      obj[k+'_ab'] = r.querySelector('.ap-'+k+'_ab')?.value || '0';
+    });
+    return obj;
+  });
+
+  apActiveColumns.push(val);
+  if (dd) dd.value = '';
+
+  // Re-render rows with new columns
+  document.getElementById('ap-rows').innerHTML = '';
+  existingData.forEach(d => addApRow(d));
+  _renderApChips();
+  updateSubtotal();
+}
+
+function removeApColumn(col) {
+  if (!apActiveColumns.includes(col)) return;
+
+  // Save existing data for remaining columns
+  const remaining = apActiveColumns.filter(c => c !== col);
+  const existingData = [...document.querySelectorAll('#ap-rows .repeat-row')].map(r => {
+    const obj = { level: r.querySelector('.ap-level')?.value || '' };
+    remaining.forEach(c => {
+      const k = c.toLowerCase();
+      obj[k+'_tp'] = r.querySelector('.ap-'+k+'_tp')?.value || '0';
+      obj[k+'_ab'] = r.querySelector('.ap-'+k+'_ab')?.value || '0';
+    });
+    return obj;
+  });
+
+  apActiveColumns = remaining;
+  document.getElementById('ap-rows').innerHTML = '';
+  existingData.forEach(d => addApRow(d));
+  _renderApChips();
+  updateSubtotal();
+}
+
+// ── AP rows
+function addApRow(data={}) {
+  if (apActiveColumns.length === 0) {
+    alert('Please add at least one column type first (e.g. RHUB, PRRU).');
+    return;
+  }
+  const c = document.getElementById('ap-rows');
+  const d = document.createElement('div'); d.className = 'repeat-row';
+  const cols = apActiveColumns;
+  d.style.gridTemplateColumns = `1fr ${cols.map(()=>'1fr 1fr').join(' ')} auto`;
+  let fields = `<div><label>Level</label><input type="text" class="ap-level" value="${data.level||''}"></div>`;
+  cols.forEach(col => {
+    const k = col.toLowerCase();
+    fields += `<div><label>${col} TP</label><input type="text" class="ap-${k}_tp ap-num" value="${data[k+'_tp']||'0'}" oninput="updateSubtotal()"></div>`;
+    fields += `<div><label>${col} AB</label><input type="text" class="ap-${k}_ab ap-num" value="${data[k+'_ab']||'0'}" oninput="updateSubtotal()"></div>`;
+  });
+  fields += `<button class="btn-del" style="margin-top:18px" onclick="this.parentElement.remove();updateSubtotal()">✕</button>`;
+  d.innerHTML = fields;
+  c.appendChild(d);
+  updateSubtotal();
+}
+function updateSubtotal() {
+  const cols = apActiveColumns;
+  const sum = cls => [...document.querySelectorAll('.'+cls)].reduce((a,el)=>{const n=parseInt(el.value)||0;return a+n;},0);
+  const el = document.getElementById('ap-subtotal-display');
+  if(el) {
+    if (cols.length === 0) { el.textContent = 'Subtotal: —'; return; }
+    const parts = cols.map(col => {
+      const k = col.toLowerCase();
+      return `${col} TP=${sum('ap-'+k+'_tp')} AB=${sum('ap-'+k+'_ab')}`;
+    });
+    el.textContent = 'Subtotal: ' + parts.join(' | ');
+  }
+}
+
+// ── rHUB — 2 sub-dropdowns per unit
+let rhubUnits = ['B1H1','B1H2','B1H3'];
+let rhubCounter = 0;
+
+function getSubTypeFields(wid, slot, sub_type, sub_data) {
+  sub_data = sub_data || {};
+  if (!sub_type || sub_type === 'None') return '';
+  const default_heading = sub_type === 'SSO' ? `SSO of rHUB: ${wid}` : sub_type === 'ACDB' ? `ACDB of rHUB: ${wid}` : `Meter Box of rHUB: ${wid}`;
+  const heading_val = sub_data.heading_label || default_heading;
+  const pfx  = slot === 1 ? `sso_${wid}`  : slot === 2 ? `sso2_${wid}`  : `sso3_${wid}`;
+  const apfx = slot === 1 ? `acdb_sub_${wid}` : slot === 2 ? `acdb_sub2_${wid}` : `acdb_sub3_${wid}`;
+  const mpfx = slot === 1 ? `meter_sub_${wid}` : slot === 2 ? `meter_sub2_${wid}` : `meter_sub3_${wid}`;
+
+  if (sub_type === 'SSO') return `<div class="sub-type-fields">
+    <div style="margin-bottom:6px"><label>SSO Custom Heading</label><input type="text" id="${pfx}_heading" value="${heading_val}" placeholder="SSO of rHUB: ${wid}"></div>
+    <div class="grid2">
+      <div class="img-group"><label>SSO Outside</label>
+        <div class="img-preview" id="prev-${pfx}_outside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${pfx}_outside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${pfx}_outside_name" value="${sub_data.outside_name||''}"></div></div>
+      <div class="img-group"><label>SSO Near View</label>
+        <div class="img-preview" id="prev-${pfx}_near"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${pfx}_near')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${pfx}_near_name" value="${sub_data.near_name||''}"></div></div>
+    </div>
+    <div style="margin-top:8px"><label>SSO Location Description</label><input type="text" id="${pfx}_location" value="${sub_data.location||''}"></div>
+  </div>`;
+
+  if (sub_type === 'ACDB') return `<div class="sub-type-fields">
+    <div style="margin-bottom:6px"><label>ACDB Custom Heading</label><input type="text" id="${apfx}_heading" value="${heading_val}" placeholder="ACDB of rHUB: ${wid}"></div>
+    <div class="grid2">
+      <div class="img-group"><label>ACDB Outside</label>
+        <div class="img-preview" id="prev-${apfx}_outside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${apfx}_outside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${apfx}_outside_name" value="${sub_data.outside_name||''}"></div></div>
+      <div class="img-group"><label>ACDB Inside</label>
+        <div class="img-preview" id="prev-${apfx}_inside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${apfx}_inside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${apfx}_inside_name" value="${sub_data.inside_name||''}"></div></div>
+    </div>
+    <div style="margin-top:8px"><label>ACDB Location Description</label><input type="text" id="${apfx}_location" value="${sub_data.location||''}"></div>
+  </div>`;
+
+  if (sub_type === 'Meter') return `<div class="sub-type-fields">
+    <div style="margin-bottom:6px"><label>Meter Custom Heading</label><input type="text" id="${mpfx}_heading" value="${heading_val}" placeholder="Meter Box of rHUB: ${wid}"></div>
+    <div class="grid2">
+      <div class="img-group"><label>Meter Outside</label>
+        <div class="img-preview" id="prev-${mpfx}_outside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${mpfx}_outside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${mpfx}_outside_name" value="${sub_data.outside_name||''}"></div></div>
+      <div class="img-group"><label>Meter Inside</label>
+        <div class="img-preview" id="prev-${mpfx}_inside"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${mpfx}_inside')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${mpfx}_inside_name" value="${sub_data.inside_name||''}"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label>Location</label><input type="text" id="${mpfx}_location" value="${sub_data.location||''}"></div>
+      <div><label>Meter Type</label><input type="text" id="${mpfx}_meter_type" value="${sub_data.meter_type||''}"></div>
+    </div>
+  </div>`;
+  return '';
+}
+
+function changeSubType(wid, slot) {
+  const selId = `sub_type${slot}_${wid}`;
+  const containerId = `sub-type-container${slot}-${wid}`;
+  const sel = document.getElementById(selId);
+  document.getElementById(containerId).innerHTML = getSubTypeFields(wid, slot, sel.value, {});
+}
+
+function addRhubUnit(uid='', data={}) {
+  rhubCounter++;
+  const wid = uid || `RH${rhubCounter}`;
+  const c = document.getElementById('rhub-container');
+  const wrapper = document.createElement('div'); wrapper.id = `rhub-wrap-${wid}`;
+  const st1 = data.sub_type_1 || data.sub_type || 'SSO';
+  const st2 = data.sub_type_2 || 'None';
+  const st3 = data.sub_type_3 || 'None';
+
+  wrapper.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <button class="accordion-btn" style="flex:1;margin:0" onclick="toggleAcc('rhub-${wid}')">
+        ▶ rHUB: ${wid} <span class="badge">${st1}+${st2}+${st3}</span>
+      </button>
+      <button class="btn-del" onclick="document.getElementById('rhub-wrap-${wid}').remove()">✕ Remove</button>
+    </div>
+    <div class="accordion-body" id="rhub-${wid}">
+      <div class="grid2" style="margin-bottom:8px">
+        <div><label>rHUB ID</label><input type="text" id="rh_${wid}_uid" value="${wid}" placeholder="e.g. B1H1"></div>
+        <div><label>Custom Page Heading</label><input type="text" id="rh_${wid}_heading" value="${data.heading_label || 'rHUB: ' + wid}" placeholder="rHUB: ${wid}"></div>
+      </div>
+      <div class="grid3">
+        <div class="img-group"><label>Outside Image</label>
+          <div class="img-preview" id="prev-rh_${wid}_outside"><div class="placeholder">📷 Upload</div>
+            <input type="file" accept="image/*" onchange="handleImg(event,'rh_${wid}_outside')"></div>
+          <div style="margin-top:4px"><label>Caption</label><input type="text" id="rh_${wid}_outside_name" value="${data.outside_name||''}"></div></div>
+        <div class="img-group"><label>Inside Image</label>
+          <div class="img-preview" id="prev-rh_${wid}_inside"><div class="placeholder">📷 Upload</div>
+            <input type="file" accept="image/*" onchange="handleImg(event,'rh_${wid}_inside')"></div>
+          <div style="margin-top:4px"><label>Caption</label><input type="text" id="rh_${wid}_inside_name" value="${data.inside_name||''}"></div></div>
+        <div class="img-group"><label>Serial Scan</label>
+          <div class="img-preview" id="prev-rh_${wid}_scan"><div class="placeholder">📷 Upload</div>
+            <input type="file" accept="image/*" onchange="handleImg(event,'rh_${wid}_scan')"></div></div>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <div><label>Serial Number</label><input type="text" id="rh_${wid}_serial" value="${data.serial||''}"></div>
+        <div><label>Location Description</label><input type="text" id="rh_${wid}_location" value="${data.location||''}"></div>
+      </div>
+      <div class="sub-type-section">
+        <div class="grid3" style="margin-bottom:8px">
+          <div>
+            <label>Sub-Equipment 1</label>
+            <select id="sub_type1_${wid}" onchange="changeSubType('${wid}',1)">
+              <option value="SSO" ${st1==='SSO'?'selected':''}>SSO</option>
+              <option value="ACDB" ${st1==='ACDB'?'selected':''}>ACDB</option>
+              <option value="Meter" ${st1==='Meter'?'selected':''}>Meter Box</option>
+              <option value="None" ${st1==='None'?'selected':''}>None (skip)</option>
+            </select>
+          </div>
+          <div>
+            <label>Sub-Equipment 2</label>
+            <select id="sub_type2_${wid}" onchange="changeSubType('${wid}',2)">
+              <option value="None" ${st2==='None'?'selected':''}>None (skip)</option>
+              <option value="SSO" ${st2==='SSO'?'selected':''}>SSO</option>
+              <option value="ACDB" ${st2==='ACDB'?'selected':''}>ACDB</option>
+              <option value="Meter" ${st2==='Meter'?'selected':''}>Meter Box</option>
+            </select>
+          </div>
+          <div>
+            <label>Sub-Equipment 3</label>
+            <select id="sub_type3_${wid}" onchange="changeSubType('${wid}',3)">
+              <option value="None" ${st3==='None'?'selected':''}>None (skip)</option>
+              <option value="SSO" ${st3==='SSO'?'selected':''}>SSO</option>
+              <option value="ACDB" ${st3==='ACDB'?'selected':''}>ACDB</option>
+              <option value="Meter" ${st3==='Meter'?'selected':''}>Meter Box</option>
+            </select>
+          </div>
+        </div>
+        <div id="sub-type-container1-${wid}">${getSubTypeFields(wid,1,st1,data.sso||data.acdb_sub||data.meter_sub||{})}</div>
+        <div id="sub-type-container2-${wid}">${getSubTypeFields(wid,2,st2,{})}</div>
+        <div id="sub-type-container3-${wid}">${getSubTypeFields(wid,3,st3,{})}</div>
+      </div>
+    </div>`;
+  c.appendChild(wrapper);
+}
+function buildRhubUI() { rhubUnits.forEach(uid => addRhubUnit(uid)); }
+
+// ── pRRU
+let prruUnits = ['B2P1','B2P2','B2P3','B2P4','B2P5','B1P1','B1P2','B1P3','B1P4','L1P1','L1P2','L1P3','L1P4','L2P1','L3P1','L3P2','L3P3'];
+let prruCounter = 0;
+
+function addPrruUnit(uid='', data={}) {
+  prruCounter++;
+  const wid = uid || `PR${prruCounter}`;
+  const c = document.getElementById('prru-container');
+  const wrapper = document.createElement('div'); wrapper.id = `prru-wrap-${wid}`;
+  const def_heading = data.heading_label || `pRRU/Antenna: ${wid}`;
+  const def_far1 = data.far1_name || 'pRRU/Antenna with far view (Angle 1)';
+  const def_far2 = data.far2_name || 'pRRU/Antenna with far view (Angle 2)';
+  const def_near = data.near_name || 'pRRU/Antenna with near view with Label info.';
+  wrapper.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <button class="accordion-btn" style="flex:1;margin:0" onclick="toggleAcc('prru-${wid}')">▶ pRRU/Antenna: ${wid}</button>
+      <button class="btn-del" onclick="document.getElementById('prru-wrap-${wid}').remove()">✕ Remove</button>
+    </div>
+    <div class="accordion-body" id="prru-${wid}">
+      <div class="grid2" style="margin-bottom:8px">
+        <div><label>pRRU ID</label><input type="text" id="pr_${wid}_uid" value="${wid}"></div>
+        <div><label>Page Heading</label><input type="text" id="pr_${wid}_heading" value="${def_heading}"></div>
+      </div>
+      <div class="grid4">
+        <div class="img-group"><label>Far View (Angle 1)</label>
+          <div class="img-preview" id="prev-pr_${wid}_far1"><div class="placeholder">📷 Upload</div>
+            <input type="file" accept="image/*" onchange="handleImg(event,'pr_${wid}_far1')"></div>
+          <div style="margin-top:4px"><label>Caption</label><input type="text" id="pr_${wid}_far1_name" value="${def_far1}"></div></div>
+        <div class="img-group"><label>Far View (Angle 2)</label>
+          <div class="img-preview" id="prev-pr_${wid}_far2"><div class="placeholder">📷 Upload</div>
+            <input type="file" accept="image/*" onchange="handleImg(event,'pr_${wid}_far2')"></div>
+          <div style="margin-top:4px"><label>Caption</label><input type="text" id="pr_${wid}_far2_name" value="${def_far2}"></div></div>
+        <div class="img-group"><label>Near View with Label</label>
+          <div class="img-preview" id="prev-pr_${wid}_near"><div class="placeholder">📷 Upload</div>
+            <input type="file" accept="image/*" onchange="handleImg(event,'pr_${wid}_near')"></div>
+          <div style="margin-top:4px"><label>Caption</label><input type="text" id="pr_${wid}_near_name" value="${def_near}"></div></div>
+        <div class="img-group"><label>QR / Serial Scan</label>
+          <div class="img-preview" id="prev-pr_${wid}_qr"><div class="placeholder">📷 Upload</div>
+            <input type="file" accept="image/*" onchange="handleImg(event,'pr_${wid}_qr')"></div>
+          <div style="margin-top:4px"><label>Serial Number</label><input type="text" id="pr_${wid}_serial" value="${data.serial||''}"></div></div>
+      </div>
+      <div style="margin-top:8px"><label>Location Identification Info</label><input type="text" id="pr_${wid}_location" value="${data.location||''}"></div>
+    </div>`;
+  c.appendChild(wrapper);
+}
+function buildPrruUI() { prruUnits.forEach(uid => addPrruUnit(uid)); }
+
+// ── ELECTRICAL floor plans (dynamic)
+let elecFpCounter = 0;
+function addElecFp() {
+  const dd = document.getElementById('elec-fp-dd');
+  const lvl = dd.value;
+  if (!lvl) return;
+  elecFpCounter++;
+  const key = `et_fp_${elecFpCounter}`;
+  const label = `FLOOR PLAN\nOF POWER TAPPING\nSOURCE (${lvl})`;
+  const c = document.getElementById('elec-fp-container');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'card'; wrapper.id = `elec-fp-wrap-${elecFpCounter}`;
+  wrapper.innerHTML = `
+    <div class="card-title" style="justify-content:space-between">
+      Power Floor Plan – ${lvl}
+      <button class="btn-del" onclick="document.getElementById('elec-fp-wrap-${elecFpCounter}').remove()">✕ Remove</button>
+    </div>
+    <div class="grid2">
+      <div class="img-group"><div class="img-preview" id="prev-${key}"><div class="placeholder">📷 Upload</div>
+        <input type="file" accept="image/*" onchange="handleImg(event,'${key}')"></div></div>
+      <div>
+        <label>Vertical Side Label</label>
+        <textarea id="${key}_label" style="min-height:60px">${label}</textarea>
+        <label style="margin-top:6px">Description (optional)</label>
+        <input type="text" id="${key}_desc">
+      </div>
+    </div>`;
+  c.appendChild(wrapper);
+  dd.value = '';
+}
+
+// ── ANNEX floor plans (dynamic)
+let annexFpCounter = 0;
+function addAnnexFp() {
+  const dd = document.getElementById('annex-fp-dd');
+  const lvl = dd.value;
+  if (!lvl) return;
+  annexFpCounter++;
+  const key = `ann_fp_dyn_${annexFpCounter}`;
+  const label = `FLOOR PLAN\n(${lvl})`;
+  const c = document.getElementById('annex-fps-container');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'card'; wrapper.id = `annex-fp-wrap-${annexFpCounter}`;
+  wrapper.innerHTML = `
+    <div class="card-title" style="justify-content:space-between">
+      Floor Plan – ${lvl}
+      <button class="btn-del" onclick="document.getElementById('annex-fp-wrap-${annexFpCounter}').remove()">✕ Remove</button>
+    </div>
+    <div class="grid2">
+      <div class="img-group"><div class="img-preview" id="prev-${key}"><div class="placeholder">📷 Upload floor plan</div>
+        <input type="file" accept="image/*" onchange="handleImg(event,'${key}')"></div></div>
+      <div>
+        <label>Vertical Side Label (editable)</label>
+        <textarea id="${key}_label" style="min-height:60px">${label}</textarea>
+        <label style="margin-top:6px">Description (optional)</label>
+        <input type="text" id="${key}_desc">
+      </div>
+    </div>`;
+  c.appendChild(wrapper);
+  dd.value = '';
+}
+
+function addAnnexItem(data=['','','']) {
+  const c = document.getElementById('annex-items');
+  const d = document.createElement('div'); d.className = 'repeat-row';
+  d.style.gridTemplateColumns = '1fr 3fr 3fr auto';
+  d.innerHTML = `<div><label>#</label><input type="text" class="ann-num" value="${data[0]}"></div>
+    <div><label>Annex Title</label><input type="text" class="ann-title" value="${data[1]}"></div>
+    <div><label>Attachment</label><input type="text" class="ann-attach" value="${data[2]}"></div>
+    <button class="btn-del" style="margin-top:18px" onclick="this.parentElement.remove()">✕</button>`;
+  c.appendChild(d);
+}
+
+// ── MATERIAL — category dropdown + add row / custom
+// Full defaults from reference PDF page 53 (qty=0 as requested)
+const MAT_SECTIONS = [
+  {key:'enclosures', label:'Enclosures', presets:[
+    {desc:'Meter Box with Abloy Lockset',brand:'Demex',model:'700x500x250',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'ACDB Box with Hager Lockset',brand:'Demex',model:'700x500x250',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'Twin SSO Box with Hager Lockset',brand:'Demex',model:'300x200x150',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'OMB',brand:'Huawei',model:'OMB',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'IMB',brand:'Huawei',model:'IMB',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+  ]},
+  {key:'lampsite', label:'Lampsite Equipment', presets:[
+    {desc:'BBU 3910',brand:'Huawei',model:'BBU 3910',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'UMPT',brand:'Huawei',model:'UMPTb2',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'UBBP',brand:'Huawei',model:'UBBPd6',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'rHUB',brand:'Huawei',model:'rHUB 3918',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'rHUB',brand:'Huawei',model:'rHUB 5963e',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+  ]},
+  {key:'prru', label:'pRRU/Antenna/Extender', presets:[
+    {desc:'pRRU 3912',brand:'Huawei',model:'pRRU 3912',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'pRRU 5961',brand:'Huawei',model:'pRRU 5961',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'Extender 3901',brand:'Huawei',model:'EXD3901',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'Panel MIMO Antenna',brand:'Rosenberger',model:'S-Wave 8FW/8FW-65-8D-B1',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'OMNI MIMO Antenna',brand:'Rosenberger',model:'S-Wave 8FW_8FW-OD-6-O4',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+  ]},
+  {key:'lan', label:'LAN Cables', presets:[
+    {desc:'CAT6A S/FTP cables',brand:'Huawei',model:'25050767',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'HYBRID 1.5mm cables',brand:'DYNAMIC',model:'25050767',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'HYBRID 2.5mm cables',brand:'DYNAMIC',model:'25050768',unit:'M',qty_tp:'0',qty_inst:'0'},
+  ]},
+  {key:'fiber', label:'Fiber Cables', presets:[
+    {desc:'FO patch cord 10M (LC to LC)',brand:'Fiber Tech',model:'SM',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'FO patch cord 1M (SC to LC)',brand:'Fiber Tech',model:'SM',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'FO patch cord 0.5M (LC to LC)',brand:'Fiber Tech',model:'SM',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'FTB (indoor) with 1001 Lockset',brand:'Masstron',model:'FBW-C-12',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'Fiber patch panels (Inside IMB)',brand:'FiberTek',model:'FPP124',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'Fiber Cable 24 cores: SM, armoured, LSOH, G.652D',brand:'Hermesys',model:'20x2D-20010',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'Fiber Cable 6 cores: SM, armoured, LSOH, G.652D',brand:'Hermesys',model:'20x06-20010',unit:'M',qty_tp:'0',qty_inst:'0'},
+  ]},
+  {key:'power', label:'Power Cables', presets:[
+    {desc:'3ph 5 wire system 4x6 SQmm PVC/PVC + 6SQmm CPC',brand:'Keystone',model:'AC 3G XLPE/PVC 600-1000v',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'1ph 3 wire system 2x4SQmm PVC/PVC + 4SQmm CPC',brand:'Keystone',model:'AC 3G XLPE/PVC 600-1000v',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'1ph 3 wire system 2x?SQmm PVC/PVC + ?SQmm CPC (To OE)',brand:'Keystone',model:'AC 3G XLPE/PVC 600-1000v',unit:'M',qty_tp:'0',qty_inst:'0'},
+  ]},
+  {key:'coaxial', label:'Coaxial Cables/Jumpers and Connectors', presets:[
+    {desc:'Feeder cable RF 1/2" Low Loss cable',brand:'Rosenberger',model:'SL 012R L PE',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'Jumper N(M)-N(M or F), 1m',brand:'Rosenberger',model:'LC08-098-1000',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+    {desc:'Male Connectors for RF 1/2" Low Loss cable',brand:'Rosenberger',model:'53K1C7-C03N1',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+  ]},
+  {key:'passive', label:'Passive Components', presets:[
+    {desc:'2-way power splitter, N-female, 698-2700MHz',brand:'Rosenberger',model:'S-2-7F-NF-01-C',unit:'PCS',qty_tp:'0',qty_inst:'0'},
+  ]},
+  {key:'cme', label:'CME', presets:[
+    {desc:'100mm CABLE TRAY G20 METAL EPOXY WHITE',brand:'Wanco',model:'Epoxy',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'100X100MM TRUNKING G20 METAL EPOXY WHITE',brand:'Wanco',model:'Epoxy',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'50X50MM TRUNKING G20 METAL EPOXY WHITE',brand:'Wanco',model:'Epoxy',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'PVC Flexible conduit (Indoor), 16mm',brand:'Litaflex',model:'FC 16PVC',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'PVC Flexible conduit (Indoor), 20mm',brand:'Litaflex',model:'FC 20PVC',unit:'M',qty_tp:'0',qty_inst:'0'},
+    {desc:'GI Flexible conduit, 25mm',brand:'CCM',model:'GI Flexible Pipe 1"',unit:'M',qty_tp:'0',qty_inst:'0'},
+  ]},
+  {key:'custom', label:'Custom Items', presets:[]},
+];
+
+function buildMaterialUI() {
+  const c = document.getElementById('material-sections');
+  MAT_SECTIONS.forEach(s => {
+    const wrap = document.createElement('div');
+    wrap.id = `mat-sec-${s.key}`; wrap.style.display = 'block'; // show all by default
+    wrap.innerHTML = `<div class="sec-heading">${s.label}</div><div id="mat-${s.key}-rows"></div><div style="margin-bottom:8px"></div>`;
+    c.appendChild(wrap);
+    // Pre-populate all default rows with qty=0
+    s.presets.forEach(p => addMatRow(s.key, p));
+  });
+}
+
+// ── POWER TAPPING — multiple sources
+let powerTapCounter = 0;
+function addPowerTapping() {
+  powerTapCounter++;
+  const n = powerTapCounter;
+  const key_out = `pt_outside_${n}`;
+  const key_in  = `pt_inside_${n}`;
+  const c = document.getElementById('power-tapping-container');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'card'; wrapper.id = `pt-wrap-${n}`;
+  wrapper.innerHTML = `
+    <div class="card-title" style="justify-content:space-between">
+      Power Tapping Source #${n}
+      <button class="btn-del" onclick="document.getElementById('pt-wrap-${n}').remove()">✕ Remove</button>
+    </div>
+    <div style="margin-bottom:8px"><label>Page Heading</label><input type="text" id="pt_heading_${n}" value="Power Tapping Source"></div>
+    <div class="grid2">
+      <div class="img-group"><label>Outside View</label>
+        <div class="img-preview" id="prev-${key_out}"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${key_out}')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${key_out}_name" value="Outside view"></div>
+        <div style="margin-top:4px"><label>Notes</label><textarea id="${key_out}_desc" style="min-height:40px"></textarea></div></div>
+      <div class="img-group"><label>Inside View</label>
+        <div class="img-preview" id="prev-${key_in}"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${key_in}')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${key_in}_name" value="Inside view"></div>
+        <div style="margin-top:4px"><label>Notes</label><textarea id="${key_in}_desc" style="min-height:40px"></textarea></div></div>
+    </div>
+    <div style="margin-top:8px"><label>Power Tapping Source Location Description</label><input type="text" id="pt_location_${n}"></div>`;
+  c.appendChild(wrapper);
+}
+
+// ── FTB MDF — multiple
+let ftbMdfCounter = 0;
+function addFtbMdf() {
+  ftbMdfCounter++;
+  const n = ftbMdfCounter;
+  const ko = `ftb_mdf_outside_${n}`, ki = `ftb_mdf_inside_${n}`;
+  const c = document.getElementById('ftb-mdf-container');
+  const w = document.createElement('div');
+  w.className = 'card'; w.id = `ftb-mdf-wrap-${n}`;
+  w.innerHTML = `
+    <div class="card-title" style="justify-content:space-between">
+      FTB in MDF Room #${n}
+      <button class="btn-del" onclick="document.getElementById('ftb-mdf-wrap-${n}').remove()">✕ Remove</button>
+    </div>
+    <div style="margin-bottom:8px"><label>Page Heading</label><input type="text" id="ftb_mdf_heading_${n}" value="FTB in MDF Room"></div>
+    <div class="grid2">
+      <div class="img-group"><label>Outside View</label>
+        <div class="img-preview" id="prev-${ko}"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${ko}')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${ko}_name" value="Outside view"></div>
+        <div style="margin-top:4px"><label>Notes</label><textarea id="${ko}_desc" style="min-height:40px"></textarea></div></div>
+      <div class="img-group"><label>Inside View</label>
+        <div class="img-preview" id="prev-${ki}"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${ki}')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${ki}_name" value="Inside view"></div>
+        <div style="margin-top:4px"><label>Notes</label><textarea id="${ki}_desc" style="min-height:40px"></textarea></div></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label>MDF FTB Location Description</label><input type="text" id="ftb_mdf_loc_${n}"></div>
+      <div><label>Default Text if No Image</label><input type="text" id="ftb_mdf_def_${n}" value="Please refer to Outdoor As-Built"></div>
+    </div>`;
+  c.appendChild(w);
+}
+
+// ── FTB Equipment — multiple
+let ftbEquipCounter = 0;
+function addFtbEquip() {
+  ftbEquipCounter++;
+  const n = ftbEquipCounter;
+  const ko = `ftb_eq_outside_${n}`, ki = `ftb_eq_inside_${n}`;
+  const c = document.getElementById('ftb-equip-container');
+  const w = document.createElement('div');
+  w.className = 'card'; w.id = `ftb-eq-wrap-${n}`;
+  w.innerHTML = `
+    <div class="card-title" style="justify-content:space-between">
+      FTB in Equipment Area #${n}
+      <button class="btn-del" onclick="document.getElementById('ftb-eq-wrap-${n}').remove()">✕ Remove</button>
+    </div>
+    <div style="margin-bottom:8px"><label>Page Heading</label><input type="text" id="ftb_eq_heading_${n}" value="FTB in Equipment Area"></div>
+    <div class="grid2">
+      <div class="img-group"><label>Outside View</label>
+        <div class="img-preview" id="prev-${ko}"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${ko}')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${ko}_name" value="Outside view"></div>
+        <div style="margin-top:4px"><label>Notes</label><textarea id="${ko}_desc" style="min-height:40px"></textarea></div></div>
+      <div class="img-group"><label>Inside View</label>
+        <div class="img-preview" id="prev-${ki}"><div class="placeholder">📷 Upload</div>
+          <input type="file" accept="image/*" onchange="handleImg(event,'${ki}')"></div>
+        <div style="margin-top:4px"><label>Caption</label><input type="text" id="${ki}_name" value="Inside view"></div>
+        <div style="margin-top:4px"><label>Notes</label><textarea id="${ki}_desc" style="min-height:40px"></textarea></div></div>
+    </div>
+    <div style="margin-top:8px"><label>Equipment Area FTB Location Description</label><input type="text" id="ftb_eq_loc_${n}"></div>`;
+  c.appendChild(w);
+}
+
+// ── MDF Floor Plans — dynamic dropdown+add
+let mdfFpCounter = 0;
+function addMdfFp() {
+  const dd = document.getElementById('mdf-fp-dd');
+  const lvl = dd.value;
+  if (!lvl) return;
+  mdfFpCounter++;
+  const n = mdfFpCounter;
+  const key = `mdf_fp_${n}`;
+  const defaultLabel = `FLOOR PLAN\nOF MDF\n(${lvl})`;
+  const c = document.getElementById('mdf-fp-container');
+  const w = document.createElement('div');
+  w.className = 'card'; w.id = `mdf-fp-wrap-${n}`;
+  w.innerHTML = `
+    <div class="card-title" style="justify-content:space-between">
+      MDF Floor Plan – ${lvl}
+      <button class="btn-del" onclick="document.getElementById('mdf-fp-wrap-${n}').remove()">✕ Remove</button>
+    </div>
+    <div style="margin-bottom:8px"><label>Page Heading</label><input type="text" id="${key}_heading" value="FLOOR PLAN OF MDF (${lvl})"></div>
+    <div class="grid2">
+      <div class="img-group"><div class="img-preview" id="prev-${key}"><div class="placeholder">📷 Upload floor plan</div>
+        <input type="file" accept="image/*" onchange="handleImg(event,'${key}')"></div></div>
+      <div>
+        <label>Vertical Side Label</label>
+        <textarea id="${key}_label" style="min-height:60px">${defaultLabel}</textarea>
+        <label style="margin-top:6px">Description (optional)</label>
+        <input type="text" id="${key}_desc">
+      </div>
+    </div>`;
+  c.appendChild(w);
+  dd.value = '';
+}
+let peCounter = 0;
+function addPeEndorsement() {
+  peCounter++;
+  const n = peCounter;
+  const key = `pe_end_${n}`;
+  const c = document.getElementById('pe-endorsement-container');
+  const w = document.createElement('div');
+  w.className = 'card'; w.id = `pe-wrap-${n}`;
+  w.innerHTML = `
+    <div class="card-title" style="justify-content:space-between">
+      PE Endorsement #${n}
+      <button class="btn-del" onclick="document.getElementById('pe-wrap-${n}').remove()">✕ Remove</button>
+    </div>
+    <div style="margin-bottom:8px"><label>Page Heading (vertical label in PDF)</label><input type="text" id="pe_heading_${n}" value="PE ENDORSEMENT"></div>
+    <div class="img-group"><div class="img-preview" id="prev-${key}"><div class="placeholder">📷 Upload PE endorsement</div>
+      <input type="file" accept="image/*" onchange="handleImg(event,'${key}')"></div></div>`;
+  c.appendChild(w);
+}
+
+// ── SLD Endorsement — multiple
+let sldCounter = 0;
+function addSldEndorsement() {
+  sldCounter++;
+  const n = sldCounter;
+  const key = `sld_end_${n}`;
+  const c = document.getElementById('sld-endorsement-container');
+  const w = document.createElement('div');
+  w.className = 'card'; w.id = `sld-wrap-${n}`;
+  w.innerHTML = `
+    <div class="card-title" style="justify-content:space-between">
+      SLD Endorsement #${n}
+      <button class="btn-del" onclick="document.getElementById('sld-wrap-${n}').remove()">✕ Remove</button>
+    </div>
+    <div style="margin-bottom:8px"><label>Page Heading (vertical label in PDF)</label><input type="text" id="sld_heading_${n}" value="SLD ENDORSEMENT"></div>
+    <div class="img-group"><div class="img-preview" id="prev-${key}"><div class="placeholder">📷 Upload SLD endorsement</div>
+      <input type="file" accept="image/*" onchange="handleImg(event,'${key}')"></div></div>`;
+  c.appendChild(w);
+}
+
+function _getSelectedCategory() {
+  const key = document.getElementById('mat-cat-select').value;
+  if (!key) { alert('Please select a category first.'); return null; }
+  return key;
+}
+
+function addMatFromCategory() {
+  const key = _getSelectedCategory(); if (!key) return;
+  const sec = MAT_SECTIONS.find(s => s.key === key);
+  const rows = document.querySelectorAll(`#mat-${key}-rows .repeat-row`).length;
+  const preset = sec && sec.presets[rows % sec.presets.length];
+  addMatRow(key, preset || {});
+}
+
+function addMatCustomFromCategory() {
+  addMatRow('custom', {});
+}
+
+function addMatRow(sec, data={}) {
+  // Show section heading when first row added
+  const wrap = document.getElementById(`mat-sec-${sec}`);
+  if (wrap) wrap.style.display = 'block';
+  const c = document.getElementById(`mat-${sec}-rows`);
+  const d = document.createElement('div'); d.className = 'repeat-row';
+  d.style.gridTemplateColumns = '3fr 1fr 2fr 1fr 1fr 1fr auto';
+  d.innerHTML = `
+    <div><label>Description</label><input type="text" class="mt-desc" value="${(data.desc||'').replace(/"/g,'&quot;')}"></div>
+    <div><label>Brand</label><input type="text" class="mt-brand" value="${data.brand||''}"></div>
+    <div><label>Model</label><input type="text" class="mt-model" value="${data.model||''}"></div>
+    <div><label>Unit</label><input type="text" class="mt-unit" value="${data.unit||''}"></div>
+    <div><label>Qty TP</label><input type="text" class="mt-qty_tp" value="${data.qty_tp||'0'}"></div>
+    <div><label>Qty Inst.</label><input type="text" class="mt-qty_inst" value="${data.qty_inst||'0'}"></div>
+    <button class="btn-del" style="margin-top:18px" onclick="removeMatRow(this,'${sec}')">✕</button>`;
+  c.appendChild(d);
+}
+
+function removeMatRow(btn, sec) {
+  btn.parentElement.remove();
+  if (!document.querySelectorAll(`#mat-${sec}-rows .repeat-row`).length) {
+    const w = document.getElementById(`mat-sec-${sec}`); if (w) w.style.display='none';
+  }
+}
+
+function addMatRowFromDD(sec) { addMatFromCategory(); } // legacy compat
+
+function toggleAcc(id) { document.getElementById(id)?.classList.toggle('open'); }
+
+// ── COLLECT DATA
+function collectData() {
+  const d = {};
+  d.cover_title = v('cover_title'); d.cover_subtitle = v('cover_subtitle');
+  d.cover_image = imgStore['cover_image']||'';
+  d.enodeb_id=v('enodeb_id'); d.site_code=v('site_code');
+  d.site_name=v('site_name'); d.site_address=v('site_address');
+  d.revision=v('revision'); d.prepared_by=v('prepared_by');
+  d.checked_by=v('checked_by'); d.approved_by=v('approved_by');
+
+  d.change_records = [...document.querySelectorAll('#change-rows .repeat-row')].map(r=>({
+    revision:r.querySelector('.cr-rev')?.value.trim()||'',
+    release_date:r.querySelector('.cr-date')?.value.trim()||'',
+    changes:r.querySelector('.cr-changes')?.value.trim()||'',
+  }));
+  d.prepared_signatures = [...document.querySelectorAll('#prep-sigs .repeat-row')].map(r=>({
+    role:r.querySelector('.sig-role')?.value.trim()||'',
+    name:r.querySelector('.sig-name')?.value.trim()||'',
+    date:r.querySelector('.sig-date')?.value.trim()||'',
+  }));
+  d.checked_signatures = [...document.querySelectorAll('#check-sigs .repeat-row')].map(r=>({
+    role:r.querySelector('.sig-role')?.value.trim()||'',
+    name:r.querySelector('.sig-name')?.value.trim()||'',
+    date:r.querySelector('.sig-date')?.value.trim()||'',
+  }));
+  d.content_items = [...document.querySelectorAll('#content-items .ci-val')].map(e=>e.value.trim()).filter(Boolean);
+  d.gen_info = {
+    site_info:{enodeb_id:v('gi_enodeb_id'),site_code:v('gi_site_code'),site_name:v('gi_site_name'),
+      site_address:v('gi_site_address'),cluster_name:v('gi_cluster_name'),num_floors:v('gi_num_floors'),
+      latitude:v('gi_latitude'),longitude:v('gi_longitude')},
+    access_info:{bo_pic_name:v('gi_bo_pic_name'),bo_pic_tel:v('gi_bo_pic_tel'),bo_pic_email:v('gi_bo_pic_email'),
+      fcc_location:v('gi_fcc_location'),fcc_email:v('gi_fcc_email'),fcc_tel:v('gi_fcc_tel')},
+    power_info:{switch_room:v('gi_switch_room'),power_req:v('gi_power_req')},
+    trans_info:{mdf_ftb:v('gi_mdf_ftb'),installed_ftb:v('gi_installed_ftb')},
+  };
+  d.map_image=imgStore['map_image']||''; d.map_n_label=v('map_n_label');
+  d.system_diagram=imgStore['system_diagram']||''; d.system_diagram_desc=v('system_diagram_desc');
+  d.cpri_records=[...document.querySelectorAll('#cpri-rows .repeat-row')].map(r=>({
+    bbu:r.querySelector('.cp-bbu')?.value.trim()||'',
+    rhub_id:r.querySelector('.cp-rhub_id')?.value.trim()||'',
+    rhub_port:r.querySelector('.cp-rhub_port')?.value.trim()||'',
+    prru_id:r.querySelector('.cp-prru_id')?.value.trim()||'',
+    prru_srn:r.querySelector('.cp-prru_srn')?.value.trim()||'',
+    prru_model:r.querySelector('.cp-prru_model')?.value.trim()||'',
+    serial:r.querySelector('.cp-serial')?.value.trim()||'',
+    location:r.querySelector('.cp-location')?.value.trim()||'',
+  }));
+  d.ap_summary=[...document.querySelectorAll('#ap-rows .repeat-row')].map(r=>{
+    const row = { level: r.querySelector('.ap-level')?.value.trim()||'' };
+    // Only collect data for currently active columns
+    apActiveColumns.forEach(col => {
+      const k = col.toLowerCase();
+      row[k+'_tp'] = r.querySelector(`.ap-${k}_tp`)?.value.trim()||'0';
+      row[k+'_ab'] = r.querySelector(`.ap-${k}_ab`)?.value.trim()||'0';
+    });
+    // Always include standard keys for backward compat with PDF generator
+    ['rhub','prru','mimo'].forEach(k => {
+      if (!(k+'_tp' in row)) { row[k+'_tp']='0'; row[k+'_ab']='0'; }
+    });
+    return row;
+  });
+  // Save which columns are active so PDF generator can read them directly
+  d.ap_active_columns = apActiveColumns.map(c => c.toLowerCase());
+
+  const ea={};
+  ea.site_photo=imgStore['ea_site_photo']||''; ea.site_photo_name=v('ea_site_photo_name');
+  ea.location_desc=v('ea_location_desc');
+  ea.access_info={office_contact:v('ea_office_contact'),office_tel:v('ea_office_tel'),
+    office_key:v('ea_office_key'),office_where:v('ea_office_where'),
+    after_contact:v('ea_after_contact'),after_tel:v('ea_after_tel'),
+    after_key:v('ea_after_key'),after_where:v('ea_after_where')};
+  ea.mdf_info={office_contact:v('mdf_office_contact'),office_tel:v('mdf_office_tel'),
+    office_key:v('mdf_office_key'),office_where:v('mdf_office_where'),
+    after_contact:v('mdf_after_contact'),after_tel:v('mdf_after_tel'),
+    after_key:v('mdf_after_key'),after_where:v('mdf_after_where')};
+  ea.apm_outside=imgStore['apm_outside']||''; ea.apm_outside_name=v('apm_outside_name'); ea.apm_outside_desc=v('apm_outside_desc');
+  ea.apm_inside=imgStore['apm_inside']||''; ea.apm_inside_name=v('apm_inside_name'); ea.apm_inside_desc=v('apm_inside_desc');
+  ea.apm_location=v('apm_location');
+  ea.meter_outside=imgStore['meter_outside']||''; ea.meter_outside_name=v('meter_outside_name');
+  ea.meter_inside=imgStore['meter_inside']||''; ea.meter_inside_name=v('meter_inside_name');
+  ea.meter_location=v('meter_location'); ea.meter_type=v('meter_type');
+  ea.acdb_outside=imgStore['acdb_outside']||''; ea.acdb_outside_name=v('acdb_outside_name');
+  ea.acdb_inside=imgStore['acdb_inside']||''; ea.acdb_inside_name=v('acdb_inside_name');
+  ea.acdb_location=v('acdb_location');
+  ea.floor_plan_b2=imgStore['fp_equip_b2']||''; ea.floor_plan_b2_label=v('fp_equip_b2_label'); ea.floor_plan_b2_desc=v('fp_equip_b2_desc');
+  ea.floor_plan_b1=imgStore['fp_equip_b1']||''; ea.floor_plan_b1_label=v('fp_equip_b1_label'); ea.floor_plan_b1_desc=v('fp_equip_b1_desc');
+
+  // rHUBs — 3 sub-types each
+  ea.rhubs={};
+  const liveRhubUnits=[];
+  document.querySelectorAll('[id^="rhub-wrap-"]').forEach(wrap=>{
+    const wid=wrap.id.replace('rhub-wrap-','');
+    const uid=v(`rh_${wid}_uid`)||wid;
+    liveRhubUnits.push(uid);
+    const st1=document.getElementById(`sub_type1_${wid}`)?.value||'SSO';
+    const st2=document.getElementById(`sub_type2_${wid}`)?.value||'None';
+    const st3=document.getElementById(`sub_type3_${wid}`)?.value||'None';
+    const rdata={
+      heading_label:v(`rh_${wid}_heading`), sub_type:st1, sub_type_1:st1, sub_type_2:st2, sub_type_3:st3,
+      outside:imgStore[`rh_${wid}_outside`]||'', outside_name:v(`rh_${wid}_outside_name`),
+      inside:imgStore[`rh_${wid}_inside`]||'', inside_name:v(`rh_${wid}_inside_name`),
+      serial_scan:imgStore[`rh_${wid}_scan`]||'',
+      serial:v(`rh_${wid}_serial`), location:v(`rh_${wid}_location`),
+    };
+    // Sub-type 1 data
+    if(st1==='SSO') rdata.sso={heading_label:v(`sso_${wid}_heading`),
+      outside:imgStore[`sso_${wid}_outside`]||'',outside_name:v(`sso_${wid}_outside_name`),
+      near:imgStore[`sso_${wid}_near`]||'',near_name:v(`sso_${wid}_near_name`),
+      location:v(`sso_${wid}_location`)};
+    else if(st1==='ACDB') rdata.acdb_sub={heading_label:v(`acdb_sub_${wid}_heading`),
+      outside:imgStore[`acdb_sub_${wid}_outside`]||'',outside_name:v(`acdb_sub_${wid}_outside_name`),
+      inside:imgStore[`acdb_sub_${wid}_inside`]||'',inside_name:v(`acdb_sub_${wid}_inside_name`),
+      location:v(`acdb_sub_${wid}_location`)};
+    else if(st1==='Meter') rdata.meter_sub={heading_label:v(`meter_sub_${wid}_heading`),
+      outside:imgStore[`meter_sub_${wid}_outside`]||'',outside_name:v(`meter_sub_${wid}_outside_name`),
+      inside:imgStore[`meter_sub_${wid}_inside`]||'',inside_name:v(`meter_sub_${wid}_inside_name`),
+      location:v(`meter_sub_${wid}_location`),meter_type:v(`meter_sub_${wid}_meter_type`)};
+    // Sub-type 2 data
+    if(st2==='SSO') rdata.sso2={heading_label:v(`sso2_${wid}_heading`),
+      outside:imgStore[`sso2_${wid}_outside`]||'',outside_name:v(`sso2_${wid}_outside_name`),
+      near:imgStore[`sso2_${wid}_near`]||'',near_name:v(`sso2_${wid}_near_name`),
+      location:v(`sso2_${wid}_location`)};
+    else if(st2==='ACDB') rdata.acdb_sub2={heading_label:v(`acdb_sub2_${wid}_heading`),
+      outside:imgStore[`acdb_sub2_${wid}_outside`]||'',outside_name:v(`acdb_sub2_${wid}_outside_name`),
+      inside:imgStore[`acdb_sub2_${wid}_inside`]||'',inside_name:v(`acdb_sub2_${wid}_inside_name`),
+      location:v(`acdb_sub2_${wid}_location`)};
+    else if(st2==='Meter') rdata.meter_sub2={heading_label:v(`meter_sub2_${wid}_heading`),
+      outside:imgStore[`meter_sub2_${wid}_outside`]||'',outside_name:v(`meter_sub2_${wid}_outside_name`),
+      inside:imgStore[`meter_sub2_${wid}_inside`]||'',inside_name:v(`meter_sub2_${wid}_inside_name`),
+      location:v(`meter_sub2_${wid}_location`),meter_type:v(`meter_sub2_${wid}_meter_type`)};
+    // Sub-type 3 data
+    if(st3==='SSO') rdata.sso3={heading_label:v(`sso3_${wid}_heading`),
+      outside:imgStore[`sso3_${wid}_outside`]||'',outside_name:v(`sso3_${wid}_outside_name`),
+      near:imgStore[`sso3_${wid}_near`]||'',near_name:v(`sso3_${wid}_near_name`),
+      location:v(`sso3_${wid}_location`)};
+    else if(st3==='ACDB') rdata.acdb_sub3={heading_label:v(`acdb_sub3_${wid}_heading`),
+      outside:imgStore[`acdb_sub3_${wid}_outside`]||'',outside_name:v(`acdb_sub3_${wid}_outside_name`),
+      inside:imgStore[`acdb_sub3_${wid}_inside`]||'',inside_name:v(`acdb_sub3_${wid}_inside_name`),
+      location:v(`acdb_sub3_${wid}_location`)};
+    else if(st3==='Meter') rdata.meter_sub3={heading_label:v(`meter_sub3_${wid}_heading`),
+      outside:imgStore[`meter_sub3_${wid}_outside`]||'',outside_name:v(`meter_sub3_${wid}_outside_name`),
+      inside:imgStore[`meter_sub3_${wid}_inside`]||'',inside_name:v(`meter_sub3_${wid}_inside_name`),
+      location:v(`meter_sub3_${wid}_location`),meter_type:v(`meter_sub3_${wid}_meter_type`)};
+    ea.rhubs[uid]=rdata;
+  });
+  d.rhub_units=liveRhubUnits;
+  d.equipment_area=ea;
+
+  // pRRU
+  const prru_units={}; const livePrruUnits=[];
+  document.querySelectorAll('[id^="prru-wrap-"]').forEach(wrap=>{
+    const wid=wrap.id.replace('prru-wrap-','');
+    const uid=v(`pr_${wid}_uid`)||wid;
+    livePrruUnits.push(uid);
+    prru_units[uid]={
+      heading_label:v(`pr_${wid}_heading`),
+      far1:imgStore[`pr_${wid}_far1`]||'', far1_name:v(`pr_${wid}_far1_name`),
+      far2:imgStore[`pr_${wid}_far2`]||'', far2_name:v(`pr_${wid}_far2_name`),
+      near:imgStore[`pr_${wid}_near`]||'', near_name:v(`pr_${wid}_near_name`),
+      qr:imgStore[`pr_${wid}_qr`]||'', serial:v(`pr_${wid}_serial`),
+      location:v(`pr_${wid}_location`),
+    };
+  });
+  d.prru_units=prru_units; d.prru_units_list=livePrruUnits;
+
+  // Electrical — dynamic power tapping pages + floor plans
+  const powerTappings = [];
+  document.querySelectorAll('[id^="pt-wrap-"]').forEach(wrap => {
+    const n = wrap.id.replace('pt-wrap-','');
+    powerTappings.push({
+      heading:  v(`pt_heading_${n}`) || 'Power Tapping Source',
+      outside: imgStore[`pt_outside_${n}`]||'', outside_name: v(`pt_outside_${n}_name`), outside_desc: v(`pt_outside_${n}_desc`),
+      inside:  imgStore[`pt_inside_${n}`]||'',  inside_name:  v(`pt_inside_${n}_name`),  inside_desc:  v(`pt_inside_${n}_desc`),
+      location: v(`pt_location_${n}`),
+    });
+  });
+  const elecFps=[];
+  document.querySelectorAll('[id^="elec-fp-wrap-"]').forEach(wrap=>{
+    const n=wrap.id.replace('elec-fp-wrap-','');
+    const key=`et_fp_${n}`;
+    elecFps.push({img:imgStore[key]||'', label:v(`${key}_label`), desc:v(`${key}_desc`)});
+  });
+  d.elec_tapping={
+    power_tappings: powerTappings,
+    outside: powerTappings[0]?.outside||'', outside_name: powerTappings[0]?.outside_name||'Outside view',
+    inside:  powerTappings[0]?.inside||'',  inside_name:  powerTappings[0]?.inside_name||'Inside view',
+    location: powerTappings[0]?.location||'',
+    floor_plans: elecFps,
+  };
+
+  // Transmission — multiple FTB MDF + Equipment + dynamic MDF floor plans
+  const ftbMdfs = [];
+  document.querySelectorAll('[id^="ftb-mdf-wrap-"]').forEach(wrap => {
+    const n = wrap.id.replace('ftb-mdf-wrap-','');
+    ftbMdfs.push({
+      heading:  v(`ftb_mdf_heading_${n}`) || 'FTB in MDF Room',
+      outside: imgStore[`ftb_mdf_outside_${n}`]||'', outside_name: v(`ftb_mdf_outside_${n}_name`), outside_desc: v(`ftb_mdf_outside_${n}_desc`),
+      inside:  imgStore[`ftb_mdf_inside_${n}`]||'',  inside_name:  v(`ftb_mdf_inside_${n}_name`),  inside_desc:  v(`ftb_mdf_inside_${n}_desc`),
+      location: v(`ftb_mdf_loc_${n}`), default_text: v(`ftb_mdf_def_${n}`),
+    });
+  });
+  const ftbEquips = [];
+  document.querySelectorAll('[id^="ftb-eq-wrap-"]').forEach(wrap => {
+    const n = wrap.id.replace('ftb-eq-wrap-','');
+    ftbEquips.push({
+      heading:  v(`ftb_eq_heading_${n}`) || 'FTB in Equipment Area',
+      outside: imgStore[`ftb_eq_outside_${n}`]||'', outside_name: v(`ftb_eq_outside_${n}_name`), outside_desc: v(`ftb_eq_outside_${n}_desc`),
+      inside:  imgStore[`ftb_eq_inside_${n}`]||'',  inside_name:  v(`ftb_eq_inside_${n}_name`),  inside_desc:  v(`ftb_eq_inside_${n}_desc`),
+      location: v(`ftb_eq_loc_${n}`),
+    });
+  });
+  const mdfFps = [];
+  document.querySelectorAll('[id^="mdf-fp-wrap-"]').forEach(wrap => {
+    const n = wrap.id.replace('mdf-fp-wrap-','');
+    const key = `mdf_fp_${n}`;
+    mdfFps.push({
+      img: imgStore[key]||'', label: v(`${key}_label`), desc: v(`${key}_desc`),
+      heading: v(`${key}_heading`) || 'FLOOR PLAN OF MDF',
+    });
+  });
+  d.trans_tapping={
+    ftb_mdfs: ftbMdfs,
+    ftb_equips: ftbEquips,
+    mdf_floor_plans: mdfFps,
+    mdf_outside: ftbMdfs[0]?.outside||'', mdf_outside_name: ftbMdfs[0]?.outside_name||'Outside view',
+    mdf_inside:  ftbMdfs[0]?.inside||'',  mdf_inside_name:  ftbMdfs[0]?.inside_name||'Inside view',
+    mdf_location: ftbMdfs[0]?.location||'', mdf_default_text: ftbMdfs[0]?.default_text||'Please refer to Outdoor As-Built',
+    equip_outside: ftbEquips[0]?.outside||'', equip_outside_name: ftbEquips[0]?.outside_name||'Outside view',
+    equip_inside:  ftbEquips[0]?.inside||'',  equip_inside_name:  ftbEquips[0]?.inside_name||'Inside view',
+    equip_location: ftbEquips[0]?.location||'',
+    // Legacy single static MDF floor plan key (backward compat)
+    floor_plan_mdf: mdfFps[0]?.img||imgStore['tt_fp_mdf']||'',
+    floor_plan_mdf_label: mdfFps[0]?.label||v('tt_fp_mdf_label')||'FLOOR PLAN\nOF MDF',
+    floor_plan_mdf_desc: mdfFps[0]?.desc||v('tt_fp_mdf_desc')||'',
+  };
+
+  const mat={};
+  MAT_SECTIONS.forEach(s=>{
+    mat[s.key]=[...document.querySelectorAll(`#mat-${s.key}-rows .repeat-row`)].map(r=>({
+      desc:r.querySelector('.mt-desc')?.value.trim()||'',
+      brand:r.querySelector('.mt-brand')?.value.trim()||'',
+      model:r.querySelector('.mt-model')?.value.trim()||'',
+      unit:r.querySelector('.mt-unit')?.value.trim()||'',
+      qty_tp:r.querySelector('.mt-qty_tp')?.value.trim()||'0',
+      qty_inst:r.querySelector('.mt-qty_inst')?.value.trim()||'0',
+    })).filter(r=>r.desc);
+  });
+  d.material_list=mat;
+
+  // Annex — multiple PE/SLD with headings + dynamic floor plans
+  const annex={};
+  const peEndorsements = [];
+  document.querySelectorAll('[id^="pe-wrap-"]').forEach(wrap => {
+    const n = wrap.id.replace('pe-wrap-','');
+    peEndorsements.push({
+      img:     imgStore[`pe_end_${n}`]||'',
+      heading: v(`pe_heading_${n}`) || 'PE ENDORSEMENT',
+    });
+  });
+  annex.pe_endorsement  = peEndorsements[0]?.img||'';      // backward compat
+  annex.pe_endorsements = peEndorsements;
+  const sldEndorsements = [];
+  document.querySelectorAll('[id^="sld-wrap-"]').forEach(wrap => {
+    const n = wrap.id.replace('sld-wrap-','');
+    sldEndorsements.push({
+      img:     imgStore[`sld_end_${n}`]||'',
+      heading: v(`sld_heading_${n}`) || 'SLD ENDORSEMENT',
+    });
+  });
+  annex.sld_endorsement  = sldEndorsements[0]?.img||'';     // backward compat
+  annex.sld_endorsements = sldEndorsements;
+  const annexFps=[];
+  document.querySelectorAll('[id^="annex-fp-wrap-"]').forEach(wrap=>{
+    const n=wrap.id.replace('annex-fp-wrap-','');
+    const key=`ann_fp_dyn_${n}`;
+    const img=imgStore[key]||'';
+    const lbl=v(`${key}_label`);
+    const dsc=v(`${key}_desc`);
+    annexFps.push({img,label:lbl,desc:dsc});
+  });
+  annex.floor_plans=annexFps;
+  annex.annex_items=[...document.querySelectorAll('#annex-items .repeat-row')].map(r=>[
+    r.querySelector('.ann-num')?.value.trim()||'',
+    r.querySelector('.ann-title')?.value.trim()||'',
+    r.querySelector('.ann-attach')?.value.trim()||'',
+  ]).filter(r=>r[0]||r[1]);
+  d.annex=annex;
+  // Comments / Notes — all tab textareas
+  d.comments = {};
+  ['cover','change','content','geninfo','map','cpri','equip','rhub','prru','elec','trans','material','annex'].forEach(k=>{
+    const el = document.getElementById('comments_'+k);
+    if (el) d.comments[k] = el.value || '';
+  });
+  return d;
+}
+
+// ── COLLABORATIVE SAVE / LOAD ─────────────────────────────────────────────
+
+// Strip base64 image data from collectData() output so form_data stays lean
+// (images are saved separately in img_store)
+function _collectDataNoImages() {
+  const d = collectData();
+  function stripImgs(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    if (Array.isArray(obj)) return obj.map(stripImgs);
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (typeof v === 'string' && v.startsWith('data:image')) continue;
+      out[k] = stripImgs(v);
+    }
+    return out;
+  }
+  return stripImgs(d);
+}
+
+// Comprehensive restore — takes the collectData() structure and rebuilds entire form
+function restoreAllData(d) {
+  if (!d) return;
+
+  // Detect old-format saves (flat id→value map from old getTextFields)
+  if (!d.gen_info && !d.change_records && !d.equipment_area) {
+    // Legacy fallback: set fields by ID
+    Object.entries(d).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el && el.id !== 'collab_project_id') el.value = val || '';
+    });
+    return;
+  }
+
+  const _s = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = (val === null || val === undefined) ? '' : val;
+  };
+
+  // === COVER ===
+  _s('cover_title', d.cover_title); _s('cover_subtitle', d.cover_subtitle);
+
+  // === CHANGE RECORDS ===
+  document.getElementById('change-rows').innerHTML = '';
+  (d.change_records || []).forEach(r => addChangeRow(r));
+
+  // === SIGNATURES ===
+  document.getElementById('prep-sigs').innerHTML = '';
+  (d.prepared_signatures || []).forEach(r => addSig('prep', r));
+  document.getElementById('check-sigs').innerHTML = '';
+  (d.checked_signatures || []).forEach(r => addSig('check', r));
+
+  // === CONTENT ITEMS ===
+  document.getElementById('content-items').innerHTML = '';
+  (d.content_items || []).forEach(val => addContentItem(val));
+
+  // === COVER / HEADER static fields ===
+  _s('enodeb_id', d.enodeb_id); _s('site_code', d.site_code);
+  _s('site_name', d.site_name); _s('site_address', d.site_address);
+  _s('revision', d.revision);
+  _s('prepared_by', d.prepared_by); _s('checked_by', d.checked_by); _s('approved_by', d.approved_by);
+
+  // === GENERAL INFO ===
+  const gi = d.gen_info || {};
+  const si = gi.site_info || {};
+  _s('gi_enodeb_id', si.enodeb_id); _s('gi_site_code', si.site_code);
+  _s('gi_site_name', si.site_name); _s('gi_site_address', si.site_address);
+  _s('gi_cluster_name', si.cluster_name); _s('gi_num_floors', si.num_floors);
+  _s('gi_latitude', si.latitude); _s('gi_longitude', si.longitude);
+
+  const ai = gi.access_info || {};
+  _s('gi_bo_pic_name', ai.bo_pic_name); _s('gi_bo_pic_tel', ai.bo_pic_tel); _s('gi_bo_pic_email', ai.bo_pic_email);
+  _s('gi_fcc_location', ai.fcc_location); _s('gi_fcc_email', ai.fcc_email); _s('gi_fcc_tel', ai.fcc_tel);
+
+  const pi = gi.power_info || {};
+  _s('gi_switch_room', pi.switch_room); _s('gi_power_req', pi.power_req);
+
+  const ti = gi.trans_info || {};
+  _s('gi_mdf_ftb', ti.mdf_ftb); _s('gi_installed_ftb', ti.installed_ftb);
+
+  // === MAP & DIAGRAMS ===
+  _s('map_n_label', d.map_n_label);
+  _s('system_diagram_desc', d.system_diagram_desc);
+
+  // === CPRI ===
+  document.getElementById('cpri-rows').innerHTML = '';
+  (d.cpri_records || []).forEach(r => addCpriRow(r));
+
+  // === AP SUMMARY — restore active columns from saved data ===
+  const savedAp = d.ap_summary || [];
+  const AP_KEYS_ALL = ['RHUB','PRRU','MIMO','SISO','RRU'];
+  // Prefer explicit ap_active_columns saved with the data
+  let restoredCols = [];
+  if (d.ap_active_columns && d.ap_active_columns.length > 0) {
+    // Map lowercase keys back to uppercase display names
+    restoredCols = d.ap_active_columns.map(k => k.toUpperCase()).filter(c => AP_KEYS_ALL.includes(c));
+  } else {
+    // Fallback: detect from key presence in saved rows
+    AP_KEYS_ALL.forEach(col => {
+      const k = col.toLowerCase();
+      if (savedAp.some(r => k+'_tp' in r || k+'_ab' in r)) restoredCols.push(col);
+    });
+  }
+  apActiveColumns = restoredCols;
+  document.getElementById('ap-rows').innerHTML = '';
+  savedAp.forEach(r => addApRow(r));
+  _renderApChips();
+  updateSubtotal();
+
+  // === EQUIPMENT AREA ===
+  const ea = d.equipment_area || {};
+  _s('ea_site_photo_name', ea.site_photo_name); _s('ea_location_desc', ea.location_desc);
+
+  const eaAi = ea.access_info || {};
+  _s('ea_office_contact', eaAi.office_contact); _s('ea_office_tel', eaAi.office_tel);
+  _s('ea_office_key', eaAi.office_key); _s('ea_office_where', eaAi.office_where);
+  _s('ea_after_contact', eaAi.after_contact); _s('ea_after_tel', eaAi.after_tel);
+  _s('ea_after_key', eaAi.after_key); _s('ea_after_where', eaAi.after_where);
+
+  const mdfAi = ea.mdf_info || {};
+  _s('mdf_office_contact', mdfAi.office_contact); _s('mdf_office_tel', mdfAi.office_tel);
+  _s('mdf_office_key', mdfAi.office_key); _s('mdf_office_where', mdfAi.office_where);
+  _s('mdf_after_contact', mdfAi.after_contact); _s('mdf_after_tel', mdfAi.after_tel);
+  _s('mdf_after_key', mdfAi.after_key); _s('mdf_after_where', mdfAi.after_where);
+
+  _s('apm_outside_name', ea.apm_outside_name); _s('apm_outside_desc', ea.apm_outside_desc);
+  _s('apm_inside_name', ea.apm_inside_name); _s('apm_inside_desc', ea.apm_inside_desc);
+  _s('apm_location', ea.apm_location);
+  _s('meter_outside_name', ea.meter_outside_name); _s('meter_inside_name', ea.meter_inside_name);
+  _s('meter_location', ea.meter_location); _s('meter_type', ea.meter_type);
+  _s('acdb_outside_name', ea.acdb_outside_name); _s('acdb_inside_name', ea.acdb_inside_name);
+  _s('acdb_location', ea.acdb_location);
+  _s('fp_equip_b2_label', ea.floor_plan_b2_label); _s('fp_equip_b2_desc', ea.floor_plan_b2_desc);
+  _s('fp_equip_b1_label', ea.floor_plan_b1_label); _s('fp_equip_b1_desc', ea.floor_plan_b1_desc);
+
+  // === rHUB UNITS — clear and rebuild from saved list ===
+  document.getElementById('rhub-container').innerHTML = '';
+  rhubCounter = 0;
+  const rhubs = ea.rhubs || {};
+  (d.rhub_units || []).forEach(uid => {
+    const rdata = rhubs[uid] || {};
+    addRhubUnit(uid, rdata);
+    const wid = uid;
+    // Slot 2 sub-type data (addRhubUnit passes {} for slots 2 & 3)
+    const st2 = rdata.sub_type_2 || 'None';
+    if (st2 !== 'None') {
+      const sd2 = rdata.sso2 || rdata.acdb_sub2 || rdata.meter_sub2 || {};
+      const pfx2 = st2==='SSO' ? `sso2_${wid}` : st2==='ACDB' ? `acdb_sub2_${wid}` : `meter_sub2_${wid}`;
+      _s(`${pfx2}_heading`, sd2.heading_label);
+      _s(`${pfx2}_outside_name`, sd2.outside_name);
+      if (st2==='SSO') _s(`${pfx2}_near_name`, sd2.near_name);
+      else _s(`${pfx2}_inside_name`, sd2.inside_name);
+      _s(`${pfx2}_location`, sd2.location);
+      if (st2==='Meter') _s(`${pfx2}_meter_type`, sd2.meter_type);
+    }
+    // Slot 3 sub-type data
+    const st3 = rdata.sub_type_3 || 'None';
+    if (st3 !== 'None') {
+      const sd3 = rdata.sso3 || rdata.acdb_sub3 || rdata.meter_sub3 || {};
+      const pfx3 = st3==='SSO' ? `sso3_${wid}` : st3==='ACDB' ? `acdb_sub3_${wid}` : `meter_sub3_${wid}`;
+      _s(`${pfx3}_heading`, sd3.heading_label);
+      _s(`${pfx3}_outside_name`, sd3.outside_name);
+      if (st3==='SSO') _s(`${pfx3}_near_name`, sd3.near_name);
+      else _s(`${pfx3}_inside_name`, sd3.inside_name);
+      _s(`${pfx3}_location`, sd3.location);
+      if (st3==='Meter') _s(`${pfx3}_meter_type`, sd3.meter_type);
+    }
+  });
+
+  // === pRRU UNITS — clear and rebuild ===
+  document.getElementById('prru-container').innerHTML = '';
+  prruCounter = 0;
+  const prrus = d.prru_units || {};
+  (d.prru_units_list || []).forEach(uid => addPrruUnit(uid, prrus[uid] || {}));
+
+  // === ELECTRICAL — power tappings ===
+  document.getElementById('power-tapping-container').innerHTML = '';
+  powerTapCounter = 0;
+  (d.elec_tapping?.power_tappings || []).forEach(pt => {
+    addPowerTapping();
+    const n = powerTapCounter;
+    _s(`pt_heading_${n}`, pt.heading);
+    _s(`pt_outside_${n}_name`, pt.outside_name);
+    _s(`pt_outside_${n}_desc`, pt.outside_desc);
+    _s(`pt_inside_${n}_name`, pt.inside_name);
+    _s(`pt_inside_${n}_desc`, pt.inside_desc);
+    _s(`pt_location_${n}`, pt.location);
+  });
+  if (powerTapCounter === 0) addPowerTapping(); // ensure at least 1
+
+  // Electrical floor plans — bypass dropdown
+  document.getElementById('elec-fp-container').innerHTML = '';
+  elecFpCounter = 0;
+  const elecFpDd = document.getElementById('elec-fp-dd');
+  const _elecFpOpts = elecFpDd ? [...elecFpDd.options].filter(o=>o.value) : [];
+  (d.elec_tapping?.floor_plans || []).forEach((fp, i) => {
+    if (elecFpDd && _elecFpOpts[i]) elecFpDd.value = _elecFpOpts[i % _elecFpOpts.length].value;
+    else if (elecFpDd && _elecFpOpts.length) elecFpDd.value = _elecFpOpts[0].value;
+    addElecFp();
+    const key = `et_fp_${elecFpCounter}`;
+    _s(`${key}_label`, fp.label);
+    _s(`${key}_desc`, fp.desc);
+  });
+  if (elecFpDd) elecFpDd.value = '';
+
+  // === TRANSMISSION — FTB MDF ===
+  document.getElementById('ftb-mdf-container').innerHTML = '';
+  ftbMdfCounter = 0;
+  (d.trans_tapping?.ftb_mdfs || []).forEach(ftb => {
+    addFtbMdf();
+    const n = ftbMdfCounter;
+    _s(`ftb_mdf_heading_${n}`, ftb.heading);
+    _s(`ftb_mdf_outside_${n}_name`, ftb.outside_name);
+    _s(`ftb_mdf_outside_${n}_desc`, ftb.outside_desc);
+    _s(`ftb_mdf_inside_${n}_name`, ftb.inside_name);
+    _s(`ftb_mdf_inside_${n}_desc`, ftb.inside_desc);
+    _s(`ftb_mdf_loc_${n}`, ftb.location);
+    _s(`ftb_mdf_def_${n}`, ftb.default_text);
+  });
+  if (ftbMdfCounter === 0) addFtbMdf();
+
+  // FTB Equipment
+  document.getElementById('ftb-equip-container').innerHTML = '';
+  ftbEquipCounter = 0;
+  (d.trans_tapping?.ftb_equips || []).forEach(ftb => {
+    addFtbEquip();
+    const n = ftbEquipCounter;
+    _s(`ftb_eq_heading_${n}`, ftb.heading);
+    _s(`ftb_eq_outside_${n}_name`, ftb.outside_name);
+    _s(`ftb_eq_outside_${n}_desc`, ftb.outside_desc);
+    _s(`ftb_eq_inside_${n}_name`, ftb.inside_name);
+    _s(`ftb_eq_inside_${n}_desc`, ftb.inside_desc);
+    _s(`ftb_eq_loc_${n}`, ftb.location);
+  });
+  if (ftbEquipCounter === 0) addFtbEquip();
+
+  // MDF floor plans — bypass dropdown
+  document.getElementById('mdf-fp-container').innerHTML = '';
+  mdfFpCounter = 0;
+  const mdfFpDd = document.getElementById('mdf-fp-dd');
+  const _mdfFpOpts = mdfFpDd ? [...mdfFpDd.options].filter(o=>o.value) : [];
+  (d.trans_tapping?.mdf_floor_plans || []).forEach((fp, i) => {
+    if (mdfFpDd && _mdfFpOpts.length) mdfFpDd.value = _mdfFpOpts[i % _mdfFpOpts.length].value;
+    addMdfFp();
+    const key = `mdf_fp_${mdfFpCounter}`;
+    _s(`${key}_heading`, fp.heading);
+    _s(`${key}_label`, fp.label);
+    _s(`${key}_desc`, fp.desc);
+  });
+  if (mdfFpDd) mdfFpDd.value = '';
+
+  // === MATERIAL LIST — clear all then rebuild from saved ===
+  MAT_SECTIONS.forEach(s => {
+    document.getElementById(`mat-${s.key}-rows`).innerHTML = '';
+  });
+  const matList = d.material_list || {};
+  MAT_SECTIONS.forEach(s => {
+    (matList[s.key] || []).forEach(row => addMatRow(s.key, row));
+  });
+
+  // === ANNEX — PE endorsements ===
+  document.getElementById('pe-endorsement-container').innerHTML = '';
+  peCounter = 0;
+  (d.annex?.pe_endorsements || []).forEach(pe => {
+    addPeEndorsement();
+    _s(`pe_heading_${peCounter}`, pe.heading);
+  });
+  if (peCounter === 0) addPeEndorsement();
+
+  // SLD endorsements
+  document.getElementById('sld-endorsement-container').innerHTML = '';
+  sldCounter = 0;
+  (d.annex?.sld_endorsements || []).forEach(sld => {
+    addSldEndorsement();
+    _s(`sld_heading_${sldCounter}`, sld.heading);
+  });
+  if (sldCounter === 0) addSldEndorsement();
+
+  // Annex floor plans — bypass dropdown
+  document.getElementById('annex-fps-container').innerHTML = '';
+  annexFpCounter = 0;
+  const annexFpDd = document.getElementById('annex-fp-dd');
+  const _annexFpOpts = annexFpDd ? [...annexFpDd.options].filter(o=>o.value) : [];
+  (d.annex?.floor_plans || []).forEach((fp, i) => {
+    if (annexFpDd && _annexFpOpts.length) annexFpDd.value = _annexFpOpts[i % _annexFpOpts.length].value;
+    addAnnexFp();
+    const key = `ann_fp_dyn_${annexFpCounter}`;
+    _s(`${key}_label`, fp.label);
+    _s(`${key}_desc`, fp.desc);
+  });
+  if (annexFpDd) annexFpDd.value = '';
+
+  // Annex items table
+  document.getElementById('annex-items').innerHTML = '';
+  (d.annex?.annex_items || []).forEach(item => addAnnexItem(item));
+
+  // Restore Comments / Notes textareas
+  const cmts = d.comments || {};
+  ['cover','change','content','geninfo','map','cpri','equip','rhub','prru','elec','trans','material','annex'].forEach(k=>{
+    const el = document.getElementById('comments_'+k);
+    if (el) el.value = cmts[k] || '';
+  });
+}
+
+async function saveToServer() {
+  const projectId = document.getElementById('collab_project_id').value.trim() || 'default';
+  const formData = _collectDataNoImages(); // captures EVERYTHING — dynamic rows, selects, textareas
+  const imgSnapshot = Object.assign({}, imgStore); // capture all uploaded images separately
+  const statusEl = document.getElementById('save-status');
+  statusEl.textContent = 'Saving...';
+  try {
+    const res = await fetch('/api/asbuilt/save', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({project_id: projectId, form_data: formData, img_store: imgSnapshot, collab_comments: ''})
+    });
+    const result = await res.json();
+    if (result.success) {
+      const now = new Date().toLocaleTimeString();
+      statusEl.textContent = `✓ Saved ${now}`;
+      toast('Saved! Other users can now load this data by entering the same Project ID and clicking Load.');
+    } else {
+      statusEl.textContent = '✕ Save failed';
+      toast('Error saving data.', 4000);
+    }
+  } catch(e) {
+    statusEl.textContent = '✕ Error';
+    toast('Save error: ' + e.message, 5000);
+  }
+}
+
+async function loadFromServer() {
+  const projectId = document.getElementById('collab_project_id').value.trim() || 'default';
+  const statusEl = document.getElementById('save-status');
+  statusEl.textContent = 'Loading...';
+  try {
+    const res = await fetch(`/api/asbuilt/load/${encodeURIComponent(projectId)}`);
+    const result = await res.json();
+    if (result.success && result.form_data) {
+      restoreAllData(result.form_data); // rebuilds ALL containers and sets ALL fields
+      // Restore all uploaded images
+      if (result.img_store && typeof result.img_store === 'object') {
+        Object.entries(result.img_store).forEach(([key, b64]) => {
+          if (b64) { imgStore[key] = b64; setImgPreview(key, b64); }
+        });
+      }
+      // Show info banner
+      const bar = document.getElementById('collab-bar');
+      bar.style.display = 'flex';
+      const savedAt = result.saved_at ? new Date(result.saved_at).toLocaleString() : '';
+      document.getElementById('collab-saved-by').textContent =
+        `Last saved by ${result.saved_by || 'unknown'} on ${savedAt}`;
+      statusEl.textContent = `✓ Loaded`;
+      toast(`Loaded data saved by ${result.saved_by || 'unknown'} · ${savedAt}`);
+    } else {
+      statusEl.textContent = 'No save found';
+      toast('No saved data found for Project ID: ' + projectId, 4000);
+    }
+  } catch(e) {
+    statusEl.textContent = '✕ Error';
+    toast('Load error: ' + e.message, 5000);
+  }
+}
+
+// ── GENERATE PDF / EXCEL
+async function generate(type) {
+  const isPdf = type === 'pdf';
+  const label = isPdf ? 'PDF' : 'Excel';
+  const ext   = isPdf ? 'pdf' : 'xlsx';
+  const mime  = isPdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const url   = isPdf ? '/generate_pdf' : '/generate_excel';
+  toast(`⏳ Generating ${label}... please wait`, 90000);
+  try {
+    const data = collectData();
+    const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    if(!res.ok) throw new Error(await res.text());
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `AsBuilt_Report.${ext}`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast(`${label} downloaded successfully!`);
+  } catch(e) { toast(`Error: ${e.message}`, 6000); console.error(e); }
+}
+
+// ── INIT
+window.onload = () => {
+  buildRhubUI();
+  buildPrruUI();
+  buildMaterialUI();
+  // Initialize one power tapping source by default
+  addPowerTapping();
+  // Initialize one FTB MDF and one FTB Equipment by default
+  addFtbMdf();
+  addFtbEquip();
+  // Initialize one PE and one SLD endorsement by default
+  addPeEndorsement();
+  addSldEndorsement();
+  const defaults=[
+    ['1','Commission & Integration Report','Please refer to Annex A.'],
+    ['2','Lampsite System Diagram Drawing (Typical Scenario)','Please refer to Annex B.'],
+    ['3','Technical Specification','Please refer to Annex C.'],
+    ['4','OTDR Test report','Please refer to Annex D.'],
+    ['5','Fluke Test report & Sweep Test report','Please refer to Annex E.'],
+    ['6','iBwave','Please refer to Annex F.'],
+    ['7','PE Endorsement','Please refer to Annex G.'],
+  ];
+  defaults.forEach(r=>addAnnexItem(r));
+  // Pre-load default content items
+  DEFAULT_CONTENT_ITEMS.forEach(val => addContentItem(val));
+  // AP starts empty — user adds columns manually
+  apActiveColumns = [];
+  _renderApChips();
+  updateSubtotal();
+};
+</script>
+
+{%- if load_save_id %}
+<script>
+(function() {
+  var saveId = {{ load_save_id | int }};
+  if (!saveId) return;
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      var statusEl = document.getElementById('save-status');
+      if (statusEl) statusEl.textContent = 'Loading saved data...';
+      fetch('/api/asbuilt/load-by-id/' + saveId)
+        .then(function(r) { return r.json(); })
+        .then(function(result) {
+          if (result.success && result.form_data) {
+            var pidEl = document.getElementById('collab_project_id');
+            if (pidEl && result.project_id) pidEl.value = result.project_id;
+            if (typeof restoreAllData === 'function') restoreAllData(result.form_data);
+            if (result.img_store && typeof setImgPreview === 'function') {
+              Object.keys(result.img_store).forEach(function(k) {
+                if (typeof imgStore !== 'undefined') imgStore[k] = result.img_store[k];
+                setImgPreview(k, result.img_store[k]);
+              });
+            }
+            var banner = document.getElementById('collab-banner');
+            var savedBy = document.getElementById('collab-saved-by');
+            if (banner) banner.style.display = 'flex';
+            if (savedBy) savedBy.textContent = (result.saved_by || '') + ' on ' + (result.saved_at || '');
+            if (statusEl) statusEl.textContent = 'Loaded from File Drive ✓';
+          } else {
+            if (statusEl) statusEl.textContent = 'Could not load saved data.';
+          }
+        })
+        .catch(function() { if (statusEl) statusEl.textContent = 'Error loading.'; });
+    }, 500);
+  });
+})();
+</script>
+{%- endif %}
+
+
+</body>
+</html>

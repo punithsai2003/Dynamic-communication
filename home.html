@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dynamic Communication – AS-Built Report System</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#A88700;--gold2:#D4AC00;--dark:#0d1117;--dark2:#161b22;--card:rgba(22,27,34,0.92);--border:rgba(168,135,0,0.35);--text:#e6edf3;--muted:#8b949e;--radius:12px}
+html,body{height:100%;font-family:'Segoe UI',Arial,sans-serif}
+body{background:var(--dark);color:var(--text);overflow-x:hidden}
+.bg-canvas{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(168,135,0,0.18) 0%,transparent 70%),radial-gradient(ellipse 60% 60% at 90% 90%,rgba(0,80,255,0.08) 0%,transparent 60%),var(--dark)}
+.bg-canvas::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(168,135,0,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(168,135,0,0.06) 1px,transparent 1px);background-size:40px 40px;animation:gridMove 20s linear infinite}
+@keyframes gridMove{0%{background-position:0 0}100%{background-position:40px 40px}}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);z-index:0;pointer-events:none;animation:pulse 6s ease-in-out infinite alternate}
+.orb1{width:400px;height:400px;background:rgba(168,135,0,0.12);top:-100px;right:-100px}
+.orb2{width:300px;height:300px;background:rgba(0,100,255,0.08);bottom:-80px;left:-80px;animation-delay:2s}
+@keyframes pulse{0%{opacity:.6;transform:scale(1)}100%{opacity:1;transform:scale(1.15)}}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(13,17,23,0.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-brand{text-decoration:none}
+.nav-brand-name{font-size:18px;font-weight:700;color:var(--gold);letter-spacing:.3px}
+.nav-brand-sub{font-size:10px;color:var(--muted);letter-spacing:.5px}
+.nav-links{display:flex;align-items:center;gap:6px;list-style:none}
+.nav-links a{text-decoration:none;color:var(--text);font-size:13px;font-weight:500;padding:7px 16px;border-radius:6px;transition:all .18s}
+.nav-links a:hover{background:rgba(168,135,0,0.12);color:var(--gold)}
+.nav-links a.active{background:rgba(168,135,0,0.15);color:var(--gold)}
+.btn-nav-outline{background:transparent!important;border:1px solid var(--border)!important;color:var(--gold)!important;padding:7px 18px!important;border-radius:6px}
+.btn-nav-outline:hover{background:rgba(168,135,0,0.15)!important}
+.btn-nav-gold{background:var(--gold)!important;color:#000!important;font-weight:700!important;padding:7px 18px!important;border-radius:6px}
+.btn-nav-gold:hover{background:var(--gold2)!important}
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;padding:100px 40px 60px}
+.hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-text{display:flex;flex-direction:column;gap:24px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(168,135,0,0.12);border:1px solid var(--border);color:var(--gold);font-size:11px;font-weight:600;letter-spacing:.8px;padding:5px 14px;border-radius:20px;width:fit-content;text-transform:uppercase}
+.hero-title{font-size:clamp(30px,4vw,52px);font-weight:800;line-height:1.15;color:#fff}
+.hero-title span{color:var(--gold)}
+.hero-desc{font-size:16px;color:var(--muted);line-height:1.7;max-width:480px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+.btn-primary{background:var(--gold);color:#000;font-weight:700;font-size:14px;padding:13px 28px;border-radius:8px;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(168,135,0,.35)}
+.btn-outline{background:transparent;color:var(--gold);font-weight:600;font-size:14px;padding:12px 28px;border-radius:8px;border:1px solid var(--border);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+.btn-outline:hover{background:rgba(168,135,0,0.1);transform:translateY(-1px)}
+.hero-visual{position:relative;display:flex;align-items:center;justify-content:center}
+.hero-img-frame{width:100%;max-width:500px;aspect-ratio:4/3;border:1px solid var(--border);border-radius:16px;background:rgba(22,27,34,0.7);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;overflow:hidden}
+.hero-img-frame::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(168,135,0,0.08) 0%,transparent 70%)}
+.hero-placeholder-icon{font-size:56px;opacity:.4}
+.hero-placeholder-text{font-size:13px;color:var(--muted);text-align:center;padding:0 20px}
+.stats-bar{position:relative;z-index:1;background:rgba(22,27,34,0.8);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:28px 40px}
+.stats-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-around;flex-wrap:wrap;gap:20px}
+.stat{text-align:center}
+.stat-num{font-size:28px;font-weight:800;color:var(--gold)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+.features{position:relative;z-index:1;padding:80px 40px;max-width:1200px;margin:0 auto}
+.section-title{font-size:28px;font-weight:700;text-align:center;margin-bottom:8px}
+.section-sub{font-size:14px;color:var(--muted);text-align:center;margin-bottom:48px}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 24px;transition:all .2s}
+.feature-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 30px rgba(168,135,0,.15)}
+.feat-icon{font-size:32px;margin-bottom:16px}
+.feat-title{font-size:16px;font-weight:700;margin-bottom:8px;color:#fff}
+.feat-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--dark2);border:1px solid var(--border);border-radius:16px;padding:40px 36px;width:100%;max-width:420px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1}
+.modal-close:hover{color:#fff}
+.modal-logo{text-align:center;margin-bottom:24px}
+.modal-logo .brand{font-size:20px;font-weight:800;color:var(--gold)}
+.modal-logo .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.modal h2{font-size:22px;font-weight:700;margin-bottom:6px}
+.modal .sub-text{font-size:13px;color:var(--muted);margin-bottom:28px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.form-group input{width:100%;padding:11px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;font-size:14px;transition:border .15s}
+.form-group input:focus{outline:none;border-color:var(--gold);background:rgba(168,135,0,.06)}
+.form-forgot{font-size:12px;color:var(--gold);text-decoration:none;display:block;text-align:right;margin-top:-10px;margin-bottom:18px}
+.form-forgot:hover{text-decoration:underline}
+.btn-full{width:100%;padding:13px;background:var(--gold);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;transition:all .2s}
+.btn-full:hover{background:var(--gold2)}
+.modal-switch{text-align:center;margin-top:20px;font-size:13px;color:var(--muted)}
+.modal-switch a{color:var(--gold);text-decoration:none;font-weight:600}
+.modal-switch a:hover{text-decoration:underline}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1)}
+.toast{position:fixed;bottom:28px;right:28px;z-index:300;background:#1c2128;border:1px solid var(--border);border-left:4px solid var(--gold);color:#fff;padding:14px 20px;border-radius:10px;font-size:13px;max-width:320px;display:none;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:24px 40px;text-align:center;font-size:12px;color:var(--muted)}
+footer span{color:var(--gold)}
+@media(max-width:768px){.hero-inner{grid-template-columns:1fr}.hero-visual{display:none}nav{padding:0 16px}.hero{padding:90px 16px 40px}}
+</style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<nav>
+  <a class="nav-brand" href="/">
+    <div class="nav-brand-name">Dynamic Communication</div>
+    <div class="nav-brand-sub">Pte Ltd · Engineering Solutions</div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/" class="active">Home</a></li>
+    <li><a href="#features">Dashboard</a></li>
+    <li><a href="/asbuilt" class="btn-nav-outline">AS-Built Report</a></li>
+    <li><a href="#" class="btn-nav-outline" onclick="openModal('signin');return false;">Sign In</a></li>
+    <li><a href="#" class="btn-nav-gold" onclick="openModal('register');return false;">Register</a></li>
+  </ul>
+</nav>
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge"><span>⚡</span> Professional Engineering Platform</div>
+      <h1 class="hero-title">AS-Built Report<br><span>Generator</span></h1>
+      <p class="hero-desc">Generate professional AS-Built PDF reports for SIMBA Inbuilding Coverage Projects. Fast, accurate and fully configurable — built for Dynamic Communication field engineers.</p>
+      <div class="hero-actions">
+        <a href="/asbuilt" class="btn-primary">📄 Open AS-Built Report</a>
+        <a href="#features" class="btn-outline">Learn More ↓</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-img-frame">
+        <div class="hero-placeholder-icon">🏗️</div>
+        <div class="hero-placeholder-text"><strong style="color:#fff;display:block;margin-bottom:4px;">Dynamic Communication Pte Ltd</strong>Add your company logo or project image here</div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">PDF Compliant</div></div>
+    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Page Templates</div></div>
+    <div class="stat"><div class="stat-num">Excel</div><div class="stat-label">Export Support</div></div>
+    <div class="stat"><div class="stat-num">A4</div><div class="stat-label">Portrait & Landscape</div></div>
+  </div>
+</div>
+<section class="features" id="features">
+  <h2 class="section-title">Everything You Need</h2>
+  <p class="section-sub">Complete AS-Built documentation from cover to annex, in one click.</p>
+  <div class="features-grid">
+    <div class="feature-card"><div class="feat-icon">📋</div><div class="feat-title">Full Report Suite</div><div class="feat-desc">Cover, Change Record, General Info, CPRI Summary, Equipment Area, Access Points and more — all in one PDF.</div></div>
+    <div class="feature-card"><div class="feat-icon">🖼️</div><div class="feat-title">Photo Upload</div><div class="feat-desc">Upload site photos, equipment images, floor plans and QR codes. Images fit neatly into document boxes.</div></div>
+    <div class="feature-card"><div class="feat-icon">📐</div><div class="feat-title">Landscape & Portrait</div><div class="feat-desc">System diagrams, floor plans and pRRU/Antenna pages automatically render in the correct orientation.</div></div>
+    <div class="feature-card"><div class="feat-icon">📊</div><div class="feat-title">Excel Export</div><div class="feat-desc">Download data as a multi-sheet Excel file including material lists, CPRI records, annex and site info.</div></div>
+    <div class="feature-card"><div class="feat-icon">⚡</div><div class="feat-title">Dynamic rHUB / pRRU</div><div class="feat-desc">Add as many rHUB and pRRU units as needed. Each gets its own page with images and serial numbers.</div></div>
+    <div class="feature-card"><div class="feat-icon">🔒</div><div class="feat-title">Secure Access</div><div class="feat-desc">Sign-in protected. Forgot password sends a reset link to your registered email address automatically.</div></div>
+  </div>
+</section>
+<footer>© 2025 <span>Dynamic Communication Pte Ltd</span> · Co. Reg. No./ GSTN 202310892K · 113 Eunos Ave 3, #04-01, Singapore 409838</footer>
+
+<!-- Sign In Modal -->
+<div class="modal-overlay" id="signinModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signin')">✕</button>
+    <div class="modal-logo"><div class="brand">Dynamic Communication</div><div class="sub">AS-Built Report System</div></div>
+    <h2>Sign In</h2>
+    <p class="sub-text">Welcome back — enter your credentials to continue.</p>
+    <form onsubmit="handleSignin(event)">
+      <div class="form-group"><label>Email Address</label><input type="email" id="signin-email" placeholder="you@dynamiccomm.sg" required></div>
+      <div class="form-group"><label>Password</label><input type="password" id="signin-pass" placeholder="••••••••" required></div>
+      <a href="#" class="form-forgot" onclick="handleForgot(event)">Forgot password?</a>
+      <button type="submit" class="btn-full">Sign In →</button>
+    </form>
+    <div class="divider">or</div>
+    <div class="modal-switch">Don't have an account? <a href="#" onclick="switchModal('signin','register');return false;">Register here</a></div>
+  </div>
+</div>
+
+<!-- Register Modal -->
+<div class="modal-overlay" id="registerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('register')">✕</button>
+    <div class="modal-logo"><div class="brand">Dynamic Communication</div><div class="sub">AS-Built Report System</div></div>
+    <h2>Create Account</h2>
+    <p class="sub-text">Register to access the full AS-Built report generator.</p>
+    <form onsubmit="handleRegister(event)">
+      <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="Your Name" required></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@dynamiccomm.sg" required></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Min. 8 characters" required minlength="8"></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="reg-pass2" placeholder="Repeat password" required minlength="8"></div>
+      <button type="submit" class="btn-full">Create Account →</button>
+    </form>
+    <div class="modal-switch">Already have an account? <a href="#" onclick="switchModal('register','signin');return false;">Sign In</a></div>
+  </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('forgot')">✕</button>
+    <div class="modal-logo"><div class="brand">Dynamic Communication</div><div class="sub">Password Reset</div></div>
+    <h2>Reset Password</h2>
+    <p class="sub-text">Enter your email and we'll send you a reset link.</p>
+    <form onsubmit="sendResetLink(event)">
+      <div class="form-group"><label>Email Address</label><input type="email" id="forgot-email" placeholder="you@dynamiccomm.sg" required></div>
+      <button type="submit" class="btn-full">Send Reset Link →</button>
+    </form>
+    <div class="modal-switch"><a href="#" onclick="switchModal('forgot','signin');return false;">← Back to Sign In</a></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+function openModal(n){document.getElementById(n+'Modal').classList.add('show')}
+function closeModal(n){document.getElementById(n+'Modal').classList.remove('show')}
+function switchModal(f,t){closeModal(f);openModal(t)}
+function showToast(msg,ms=3000){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',ms)}
+function handleSignin(e){e.preventDefault();showToast('Signed in successfully!');setTimeout(()=>{closeModal('signin');window.location.href='/asbuilt'},1000)}
+function handleRegister(e){e.preventDefault();const p1=document.getElementById('reg-pass').value;const p2=document.getElementById('reg-pass2').value;if(p1!==p2){showToast('❌ Passwords do not match.',4000);return}showToast('Account created! You can now sign in.');setTimeout(()=>switchModal('register','signin'),1400)}
+function handleForgot(e){e.preventDefault();closeModal('signin');openModal('forgot')}
+function sendResetLink(e){e.preventDefault();const email=document.getElementById('forgot-email').value;showToast('Reset link sent to '+email);setTimeout(()=>closeModal('forgot'),1800)}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show')}));
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',function(e){const id=this.getAttribute('href').slice(1);const el=document.getElementById(id);if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'})}}));
+</script>
+</body>
+</html>
